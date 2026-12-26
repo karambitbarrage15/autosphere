@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AutoSphere HMI</string>
+    <string name="demo_disclaimer">Simulated Demo Telemetry · Not Live Vehicle Sensors</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_media">Media</string>
+    <string name="nav_sound">Sound</string>
+    <string name="nav_vehicle">Vehicle</string>
+    <string name="nav_climate">Climate</string>
+    <string name="nav_settings">Studio</string>
+
+    <!-- Scenarios & Profiles -->
+    <string name="scenario_parked">Parked</string>
+    <string name="scenario_city">City Cruise</string>
+    <string name="scenario_highway_alert">Highway Alert</string>
+    <string name="scenario_thermal_alert">Thermal Alert</string>
+    <string name="profile_driver_a">Driver A</string>
+    <string name="profile_driver_b">Driver B</string>
+    <string name="profile_valet">Valet Mode</string>
+    <string name="profile_switcher_title">Select Driver Profile</string>
+
+    <!-- Brands -->
+    <string name="brand_studio_gold">Studio Gold</string>
+    <string name="brand_sport_crimson">Sport Crimson</string>
+    <string name="brand_electric_ice">Electric Ice</string>
+    <string name="action_preview_chime">Preview Brand Chime</string>
+
+    <!-- Lockout & Status -->
+    <string name="lockout_reason_driving">Drive Lockout Active · Complex controls disabled while moving</string>
+    <string name="lockout_reason_valet">Valet Mode Active · 60 km/h speed alert · Brand/EQ locked</string>
+    <string name="lockout_reason_reverse">Reverse Camera Simulation Active</string>
+    <string name="status_all_normal">All Systems Normal</string>
+    <string name="bt_connected">BT Audio On</string>
+    <string name="bt_disconnected">BT Off</string>
+    <string name="action_acknowledge">Ack</string>
+    <string name="action_close">Close</string>
+
+    <!-- Dashboard -->
+    <string name="label_battery_soc">EV Battery</string>
+    <string name="label_est_range">Est. Range</string>
+    <string name="label_outside_temp">Outside</string>
+    <string name="label_cabin_temp">Cabin</string>
+    <string name="label_motor_temp">Motor Temp</string>
+    <string name="label_battery_health">SOH</string>
+    <string name="label_tpms">TPMS</string>
+    <string name="label_now_playing">Now Playing</string>
+    <string name="label_quick_actions">Quick Cockpit</string>
+
+    <!-- Media & Sound Stage -->
+    <string name="label_playlist">Queue</string>
+    <string name="label_volume">Volume</string>
+    <string name="label_sound_stage">Acoustic Sound Stage</string>
+    <string name="label_sound_stage_hint">Drag focal puck inside cabin to tune 4.1 speaker gains</string>
+    <string name="preset_all_seats">All Seats</string>
+    <string name="preset_driver">Driver</string>
+    <string name="preset_rear_lounge">Rear</string>
+    <string name="preset_studio">Studio</string>
+    <string name="label_sdvc">SDVC Speed Compensation</string>
+    <string name="label_noise_floor">Cabin Noise Est.</string>
+    <string name="label_eq_presets">Equalizer Preset</string>
+
+    <!-- Vehicle & Diagnostics -->
+    <string name="label_demo_controls">Telemetry Simulator Controls</string>
+    <string name="label_speed_override">Speed Override</string>
+    <string name="label_tpms_override">FL Tire PSI</string>
+    <string name="label_motor_override">Motor Temp °C</string>
+    <string name="label_door_status">Doors (tap to toggle when parked)</string>
+    <string name="label_alert_log">Alert History (Room DB)</string>
+    <string name="label_history_sparkline">Speed &amp; Thermal Trend</string>
+    <string name="action_can_inspector">CAN Inspector</string>
+    <string name="action_replay_trace">Replay Drive</string>
+    <string name="action_export_csv">Export CSV</string>
+    <string name="title_can_inspector">Simulated CAN / VHAL Signal Frames</string>
+
+    <!-- Climate -->
+    <string name="label_driver_zone">Driver Zone</string>
+    <string name="label_passenger_zone">Passenger Zone</string>
+    <string name="label_fan_speed">Fan Speed</string>
+    <string name="action_sync">SYNC</string>
+    <string name="action_ac">A/C</string>
+    <string name="action_auto">AUTO</string>
+    <string name="action_recirc">RECIRC</string>
+    <string name="action_front_defrost">F.DEF</string>
+    <string name="action_rear_defrost">R.DEF</string>
+    <string name="label_seat_driver">Driver Seat</string>
+    <string name="label_seat_pass">Pass. Seat</string>
+
+    <!-- Voice & Reverse -->
+    <string name="title_voice_demo">Offline Voice Assist Demo</string>
+    <string name="voice_hint">Tap a demo command (no mic or cloud required):</string>
+    <string name="voice_cmd_temp">Set driver temp to 21°C</string>
+    <string name="voice_cmd_defrost">Enable rear defrost</string>
+    <string name="voice_cmd_brand">Switch to Electric Ice</string>
+    <string name="voice_cmd_next">Next track</string>
+    <string name="reverse_title">REVERSE · Simulated Park Assist</string>
+    <string name="action_shift_park">Shift to P</string>
+
+    <!-- Alerts -->
+    <string name="alert_tpms_fl">Front-Left Tire Pressure Low</string>
+    <string name="alert_tpms_fr">Front-Right Tire Pressure Low</string>
+    <string name="alert_tpms_rl">Rear-Left Tire Pressure Low</string>
+    <string name="alert_tpms_rr">Rear-Right Tire Pressure Low</string>
+    <string name="alert_motor_temp">Motor Thermal Threshold Exceeded</string>
+    <string name="alert_low_soc">HV Battery State of Charge Low</string>
+    <string name="alert_door_open_moving">Door Open While Vehicle Moving</string>
+    <string name="alert_valet_speed">Valet Mode Speed Limit (60 km/h) Exceeded</string>
+
+    <!-- Settings -->
+    <string name="label_brand_identity">Brand Experience Identity</string>
+    <string name="label_units">Display Units</string>
+    <string name="label_drive_lockout_toggle">Safety Drive Lockout</string>
+    <string name="label_language">Language (i18n Demo)</string>
+    <string name="unit_metric">Metric (km/h · °C)</string>
+    <string name="unit_imperial">Imperial (mph · °F)</string>
+    <string name="csv_export_failed">Could not export CSV alert log</string>
+    <string name="csv_share_title">Export AutoSphere Alert Log</string>
+    <string name="no_alerts_yet">No simulated alerts logged yet.</string>
+</resources>

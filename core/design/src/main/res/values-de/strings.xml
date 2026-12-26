@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AutoSphere HMI</string>
+    <string name="demo_disclaimer">Simulierte Demo-Telemetrie · Keine Live-Fahrzeugsensoren</string>
+
+    <string name="nav_home">Start</string>
+    <string name="nav_media">Medien</string>
+    <string name="nav_sound">Klang</string>
+    <string name="nav_vehicle">Fahrzeug</string>
+    <string name="nav_climate">Klima</string>
+    <string name="nav_settings">Studio</string>
+
+    <string name="scenario_parked">Geparkt</string>
+    <string name="scenario_city">Stadt</string>
+    <string name="scenario_highway_alert">Autobahn-Warnung</string>
+    <string name="scenario_thermal_alert">Temperatur-Warnung</string>
+    <string name="profile_driver_a">Fahrer A</string>
+    <string name="profile_driver_b">Fahrer B</string>
+    <string name="profile_valet">Valet-Modus</string>
+    <string name="profile_switcher_title">Fahrerprofil wählen</string>
+
+    <string name="lockout_reason_driving">Fahrsperre aktiv · Komplexe Bedienung während der Fahrt gesperrt</string>
+    <string name="lockout_reason_valet">Valet-Modus aktiv · 60 km/h Warnung · Marke/EQ gesperrt</string>
+    <string name="lockout_reason_reverse">Rückfahrkamera-Simulation aktiv</string>
+    <string name="status_all_normal">Alle Systeme normal</string>
+    <string name="label_battery_soc">EV-Batterie</string>
+    <string name="label_est_range">Reichweite</string>
+    <string name="label_outside_temp">Außen</string>
+    <string name="label_cabin_temp">Innenraum</string>
+    <string name="label_sound_stage">Akustische Klangbühne</string>
+    <string name="label_sdvc">SDVC-Lautstärkeanpassung</string>
+    <string name="label_driver_zone">Fahrerzone</string>
+    <string name="label_passenger_zone">Beifahrerzone</string>
+    <string name="label_fan_speed">Gebläse</string>
+    <string name="action_can_inspector">CAN-Inspektor</string>
+    <string name="action_replay_trace">Fahrt abspielen</string>
+    <string name="action_export_csv">CSV exportieren</string>
+    <string name="reverse_title">RÜCKWÄRTS · Parkassistenz-Simulation</string>
+    <string name="action_shift_park">Auf P schalten</string>
+</resources>

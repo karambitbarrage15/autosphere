@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="asAccent" format="color" />
+    <attr name="asAccentSoft" format="color" />
+    <attr name="asCanvas" format="color" />
+    <attr name="asSurfaceCard" format="color" />
+    <attr name="asSurfaceElevated" format="color" />
+    <attr name="asBorderSubtle" format="color" />
+    <attr name="asGaugeTrack" format="color" />
+    <attr name="asTextPrimary" format="color" />
+    <attr name="asTextSecondary" format="color" />
+    <attr name="asOk" format="color" />
+    <attr name="asCaution" format="color" />
+    <attr name="asCritical" format="color" />
+</resources>

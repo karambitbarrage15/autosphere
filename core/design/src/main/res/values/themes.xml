@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.AutoSphere.Base" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorSurface">@color/as_surface_card_dark</item>
+        <item name="colorOnSurface">@color/as_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/as_text_secondary</item>
+        <item name="android:windowBackground">@color/as_canvas_dark</item>
+        <item name="android:statusBarColor">@color/as_canvas_dark</item>
+        <item name="android:navigationBarColor">@color/as_canvas_dark</item>
+
+        <item name="asCanvas">@color/as_canvas_dark</item>
+        <item name="asSurfaceCard">@color/as_surface_card_dark</item>
+        <item name="asSurfaceElevated">@color/as_surface_elevated_dark</item>
+        <item name="asBorderSubtle">@color/as_border_subtle</item>
+        <item name="asGaugeTrack">@color/as_gauge_track</item>
+        <item name="asTextPrimary">@color/as_text_primary</item>
+        <item name="asTextSecondary">@color/as_text_secondary</item>
+        <item name="asOk">@color/as_status_ok</item>
+        <item name="asCaution">@color/as_status_caution</item>
+        <item name="asCritical">@color/as_status_critical</item>
+    </style>
+
+    <style name="Theme.AutoSphere.StudioGold" parent="Theme.AutoSphere.Base">
+        <item name="colorPrimary">@color/brand_gold_accent</item>
+        <item name="colorSecondary">@color/brand_gold_accent</item>
+        <item name="asAccent">@color/brand_gold_accent</item>
+        <item name="asAccentSoft">@color/brand_gold_soft</item>
+        <item name="asCanvas">@color/brand_gold_canvas</item>
+        <item name="android:windowBackground">@color/brand_gold_canvas</item>
+    </style>
+
+    <style name="Theme.AutoSphere.SportCrimson" parent="Theme.AutoSphere.Base">
+        <item name="colorPrimary">@color/brand_crimson_accent</item>
+        <item name="colorSecondary">@color/brand_crimson_accent</item>
+        <item name="asAccent">@color/brand_crimson_accent</item>
+        <item name="asAccentSoft">@color/brand_crimson_soft</item>
+        <item name="asCanvas">@color/brand_crimson_canvas</item>
+        <item name="android:windowBackground">@color/brand_crimson_canvas</item>
+    </style>
+
+    <style name="Theme.AutoSphere.ElectricIce" parent="Theme.AutoSphere.Base">
+        <item name="colorPrimary">@color/brand_ice_accent</item>
+        <item name="colorSecondary">@color/brand_ice_accent</item>
+        <item name="asAccent">@color/brand_ice_accent</item>
+        <item name="asAccentSoft">@color/brand_ice_soft</item>
+        <item name="asCanvas">@color/brand_ice_canvas</item>
+        <item name="android:windowBackground">@color/brand_ice_canvas</item>
+    </style>
+
+    <style name="Widget.AutoSphere.Card" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">?attr/asSurfaceCard</item>
+        <item name="cardCornerRadius">@dimen/as_card_radius</item>
+        <item name="strokeColor">?attr/asBorderSubtle</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cardElevation">0dp</item>
+    </style>
+</resources>

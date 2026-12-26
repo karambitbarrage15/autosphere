@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Cockpit base tokens (dark-first automotive ergonomics) -->
+    <color name="as_canvas_dark">#090C11</color>
+    <color name="as_surface_card_dark">#121721</color>
+    <color name="as_surface_elevated_dark">#1A2130</color>
+    <color name="as_border_subtle">#252F42</color>
+    <color name="as_gauge_track">#222B3B</color>
+    <color name="as_text_primary">#F2F5FA</color>
+    <color name="as_text_secondary">#9AA6B8</color>
+
+    <!-- Status colors -->
+    <color name="as_status_ok">#34D399</color>
+    <color name="as_status_caution">#F59E0B</color>
+    <color name="as_status_critical">#EF4444</color>
+    <color name="as_status_caution_bg">#33F59E0B</color>
+    <color name="as_status_critical_bg">#33EF4444</color>
+
+    <!-- Brand Identity: Studio Gold -->
+    <color name="brand_gold_accent">#E0B462</color>
+    <color name="brand_gold_soft">#33E0B462</color>
+    <color name="brand_gold_canvas">#0A0C10</color>
+
+    <!-- Brand Identity: Sport Crimson -->
+    <color name="brand_crimson_accent">#F04A5E</color>
+    <color name="brand_crimson_soft">#33F04A5E</color>
+    <color name="brand_crimson_canvas">#0C090C</color>
+
+    <!-- Brand Identity: Electric Ice -->
+    <color name="brand_ice_accent">#4CC9F0</color>
+    <color name="brand_ice_soft">#334CC9F0</color>
+    <color name="brand_ice_canvas">#080E16</color>
+
+    <color name="as_transparent">#00000000</color>
+    <color name="as_black_scrim">#CC06080C</color>
+</resources>

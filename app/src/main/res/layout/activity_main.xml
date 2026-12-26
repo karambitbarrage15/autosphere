@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/asCanvas">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <!-- Left Adaptive Automotive Navigation Rail -->
+        <LinearLayout
+            android:id="@+id/navRail"
+            android:layout_width="@dimen/as_rail_width"
+            android:layout_height="0dp"
+            android:background="?attr/asSurfaceCard"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingVertical="10dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/navHome"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/as_touch_min"
+                android:text="@string/nav_home"
+                android:textColor="?attr/asTextPrimary"
+                android:textSize="@dimen/as_text_label" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/navMedia"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/as_touch_min"
+                android:text="@string/nav_media"
+                android:textColor="?attr/asTextPrimary"
+                android:textSize="@dimen/as_text_label" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/navSound"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/as_touch_min"
+                android:text="@string/nav_sound"
+                android:textColor="?attr/asAccent"
+                android:textSize="@dimen/as_text_label" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/navVehicle"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/as_touch_min"
+                android:text="@string/nav_vehicle"
+                android:textColor="?attr/asTextPrimary"
+                android:textSize="@dimen/as_text_label" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/navClimate"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/as_touch_min"
+                android:text="@string/nav_climate"
+                android:textColor="?attr/asTextPrimary"
+                android:textSize="@dimen/as_text_label" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/navSettings"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/as_touch_min"
+                android:text="@string/nav_settings"
+                android:textColor="?attr/asTextSecondary"
+                android:textSize="@dimen/as_text_label" />
+        </LinearLayout>
+
+        <!-- Persistent Top Cockpit Status Bar -->
+        <LinearLayout
+            android:id="@+id/topBar"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/as_topbar_height"
+            android:background="?attr/asSurfaceCard"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="14dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/navRail"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <TextView
+                android:id="@+id/tvClock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="?attr/asTextPrimary"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvDate"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:textColor="?attr/asTextSecondary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tvOutsideTemp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:textColor="?attr/asAccent"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/chipScenario"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:minWidth="0dp"
+                android:text="@string/scenario_parked"
+                android:textColor="?attr/asTextPrimary"
+                android:textSize="12sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/chipBluetooth"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:layout_marginStart="4dp"
+                android:text="@string/bt_connected"
+                android:textColor="?attr/asTextSecondary"
+                android:textSize="12sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/chipProfile"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:layout_marginStart="4dp"
+                android:text="@string/profile_driver_a"
+                android:textSize="12sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnVoiceAssist"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="48dp"
+                android:layout_height="44dp"
+                android:text="MIC"
+                android:textColor="?attr/asAccent"
+                android:textSize="11sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAlertBadge"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:minWidth="48dp"
+                android:text="✓"
+                android:textColor="?attr/asOk"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- Dynamic Alert / Drive Lockout Banner -->
+        <LinearLayout
+            android:id="@+id/bannerContainer"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="6dp"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/navRail"
+            app:layout_constraintTop_toBottomOf="@id/topBar">
+
+            <TextView
+                android:id="@+id/tvBannerText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="?attr/asTextPrimary"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Main Module Viewport -->
+        <androidx.fragment.app.FragmentContainerView
+            android:id="@+id/navHostFragment"
+            android:name="androidx.navigation.fragment.NavHostFragment"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:defaultNavHost="true"
+            app:layout_constraintBottom_toTopOf="@id/persistentDock"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/navRail"
+            app:layout_constraintTop_toBottomOf="@id/bannerContainer"
+            app:navGraph="@navigation/nav_graph" />
+
+        <!-- Persistent Mini-Player + Quick Climate Dock -->
+        <LinearLayout
+            android:id="@+id/persistentDock"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/as_dock_height"
+            android:background="?attr/asSurfaceCard"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/navRail">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnDockTempMinus"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="@dimen/as_touch_min"
+                android:layout_height="@dimen/as_touch_min"
+                android:text="−"
+                android:textSize="22sp" />
+
+            <TextView
+                android:id="@+id/tvDockDriverTemp"
+                android:layout_width="76dp"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:textColor="?attr/asTextPrimary"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnDockTempPlus"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="@dimen/as_touch_min"
+                android:layout_height="@dimen/as_touch_min"
+                android:text="+"
+                android:textSize="22sp" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="20dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvDockTrackTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="?attr/asTextPrimary"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvDockTrackArtist"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="?attr/asAccent"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnDockPlayPause"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="@dimen/as_touch_min"
+                android:layout_height="@dimen/as_touch_min"
+                android:text="▶"
+                android:textSize="18sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnDockNext"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="@dimen/as_touch_min"
+                android:layout_height="@dimen/as_touch_min"
+                android:text="⏭"
+                android:textSize="18sp" />
+        </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- Reverse Gear Parking Assist Overlay -->
+    <LinearLayout
+        android:id="@+id/reverseOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/as_black_scrim"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="24dp"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/reverse_title"
+            android:textColor="?attr/asCaution"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <com.autosphere.design.parking.ParkSensorArcView
+            android:id="@+id/parkSensorArcView"
+            android:layout_width="360dp"
+            android:layout_height="260dp"
+            android:layout_marginVertical="16dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnReverseShiftPark"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/as_touch_primary"
+            android:paddingHorizontal="36dp"
+            android:text="@string/action_shift_park"
+            android:textSize="16sp" />
+    </LinearLayout>
+</FrameLayout>

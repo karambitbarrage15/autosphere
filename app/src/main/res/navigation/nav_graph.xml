@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/dashboardFragment">
+
+    <fragment
+        android:id="@+id/dashboardFragment"
+        android:name="com.autosphere.hmi.dashboard.DashboardFragment"
+        android:label="@string/nav_home" />
+
+    <fragment
+        android:id="@+id/mediaFragment"
+        android:name="com.autosphere.hmi.media.MediaFragment"
+        android:label="@string/nav_media" />
+
+    <fragment
+        android:id="@+id/soundStageFragment"
+        android:name="com.autosphere.hmi.soundstage.SoundStageFragment"
+        android:label="@string/nav_sound" />
+
+    <fragment
+        android:id="@+id/vehicleFragment"
+        android:name="com.autosphere.hmi.vehicle.VehicleFragment"
+        android:label="@string/nav_vehicle" />
+
+    <fragment
+        android:id="@+id/climateFragment"
+        android:name="com.autosphere.hmi.climate.ClimateFragment"
+        android:label="@string/nav_climate" />
+
+    <fragment
+        android:id="@+id/settingsFragment"
+        android:name="com.autosphere.hmi.profile.SettingsFragment"
+        android:label="@string/nav_settings" />
+</navigation>

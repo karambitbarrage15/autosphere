@@ -29,6 +29,7 @@ const state = {
   doorFlOpen: false,
   tick: 0,
   trackIdx: 0,
+  queueFilter: '',
   playing: false,
   trackPosSec: 0,
   volume: 0.72,
@@ -67,8 +68,9 @@ function ensureAudioCtx() {
   return true;
 }
 
-// Separate element for local blob: files so StereoPanner works with zero CORS muting
+// Separate element for CORS-enabled streams (Apple previews ACAO:* + local blob:) so StereoPanner works!
 const localEl = new Audio();
+localEl.crossOrigin = 'anonymous';
 localEl.preload = 'auto';
 
 function connectLocalGraph() {
@@ -92,16 +94,16 @@ function stopPlayback() {
 
 function loadAndPlayCurrentTrack() {
   const trk = TRACKS[state.trackIdx];
-  const isLocal = Boolean(trk.isLocal);
+  const useWebAudio = Boolean(trk.isLocal || trk.corsAudio);
   stopPlayback();
-  currentIsLocal = isLocal;
+  currentIsLocal = useWebAudio;
   const el = activePlayer();
   if (currentLoadedSrc !== trk.url) {
     el.src = trk.url;
     currentLoadedSrc = trk.url;
     el.load();
   }
-  if (isLocal) {
+  if (useWebAudio) {
     connectLocalGraph();
   }
   updateAudioGain();
@@ -307,22 +309,44 @@ function render() {
   // Media
   $('mediaRoute').textContent = state.btConnected ? 'Pixel 9 Pro (BT Audio) · LDAC Sim' : 'Bluetooth Disconnected';
   $('mediaArtLabel').textContent = trk.tag;
+  const artImg = $('mediaArtImg');
+  if (trk.artwork) {
+    artImg.src = trk.artwork;
+    artImg.classList.remove('hidden');
+    $('mediaArtRing').classList.add('hidden');
+    $('mediaArtLabel').classList.add('hidden');
+  } else {
+    artImg.classList.add('hidden');
+    $('mediaArtRing').classList.remove('hidden');
+    $('mediaArtLabel').classList.remove('hidden');
+  }
   $('mediaTitle').textContent = trk.title;
   $('mediaArtist').textContent = trk.artist;
   $('mediaFocusPill').textContent = state.duckDb < 0
     ? `Focus: ${state.focusOwner} (Ducked ${state.duckDb} dB)`
     : `Focus: ${state.focusOwner} · SDVC +${sdvc.boostDb.toFixed(1)} dB`;
-  // Duration & position synced to real MP3/local audio metadata
+  // Duration & position synced to real preview/local audio metadata
   const dur = Number.isFinite(activePlayer().duration) && activePlayer().duration > 0 ? activePlayer().duration : 0;
   $('mediaPos').textContent = fmtTime(state.trackPosSec);
-  $('mediaDur').textContent = dur > 0 ? fmtTime(dur) : '--:--';
+  $('mediaDur').textContent = dur > 0 ? fmtTime(dur) : '0:30';
   $('seekProgress').value = dur > 0 ? Math.round((state.trackPosSec / dur) * 100) : 0;
   $('btnMediaPlay').textContent = state.playing ? 'Pause' : 'Play';
   $('queueLockNote').classList.toggle('hidden', !movingLock);
-  $('trackQueue').innerHTML = TRACKS.map((t, i) => `
+  $('queueHeader').textContent = `Queue (${TRACKS.length})`;
+  const q = state.queueFilter.trim().toLowerCase();
+  const visibleTracks = TRACKS.map((t, i) => ({ t, i })).filter(({ t }) =>
+    !q || t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q) || t.genre.toLowerCase().includes(q)
+  );
+  $('trackQueue').innerHTML = visibleTracks.map(({ t, i }) => `
     <li class="${i === state.trackIdx ? 'active' : ''}" data-trk="${i}" style="${movingLock ? 'opacity:0.45;pointer-events:none' : ''}">
-      <div><strong>${i === state.trackIdx ? '▶ ' : ''}${t.title}</strong><div class="muted small">${t.artist} · ${t.genre}</div></div>
-      <span class="mono muted small">${t.isLocal ? 'LOCAL' : 'MP3'}</span>
+      <div class="queue-row-left">
+        ${t.artwork ? `<img class="queue-thumb" src="${t.artwork}" alt="" loading="lazy" />` : ''}
+        <div class="truncate"><strong>${i === state.trackIdx ? '▶ ' : ''}${t.title}</strong><div class="muted small truncate">${t.artist}</div></div>
+      </div>
+      <div class="queue-row-actions">
+        <span class="mono muted small">${t.isLocal ? 'LOC' : '0:30'}</span>
+        ${t.storeUrl ? `<a class="ext-link" href="${t.storeUrl}" target="_blank" rel="noopener" title="Full track on Apple Music" onclick="event.stopPropagation()">↗</a>` : ''}
+      </div>
     </li>`).join('');
 
   // Sound Stage
@@ -510,7 +534,9 @@ function wireEvents() {
     render();
   };
   $('seekVolume').oninput = (e) => { state.volume = e.target.value / 100; updateAudioGain(); };
+  $('queueSearch').oninput = (e) => { state.queueFilter = e.target.value; render(); };
   $('trackQueue').onclick = (e) => {
+    if (e.target.closest('a.ext-link')) return;
     const li = e.target.closest('li[data-trk]');
     if (!li) return;
     state.trackIdx = Number(li.dataset.trk); state.trackPosSec = 0; currentLoadedSrc = null;

@@ -148,8 +148,9 @@
               <div class="card center-stack">
                 <div id="mediaRoute" class="badge-accent">Pixel 9 Pro (BT Audio) · LDAC Sim</div>
                 <div id="mediaArt" class="album-art">
-                  <div class="vinyl-ring"></div>
-                  <span id="mediaArtLabel">REF</span>
+                  <img id="mediaArtImg" alt="Album cover" class="album-art-img hidden" />
+                  <div class="vinyl-ring" id="mediaArtRing"></div>
+                  <span id="mediaArtLabel">KAR</span>
                 </div>
                 <h2 id="mediaTitle">Midnight Autobahn</h2>
                 <p id="mediaArtist" class="muted">AutoSphere Studio Ensemble</p>
@@ -171,13 +172,14 @@
 
               <div class="card">
                 <div class="card-head">
-                  <h3 data-i18n="label_playlist">Queue</h3>
+                  <h3 id="queueHeader" data-i18n="label_playlist">Queue (30)</h3>
                   <label class="btn-chip" for="localAudioInput" style="cursor:pointer;">+ Load MP3/WAV</label>
                   <input id="localAudioInput" type="file" accept="audio/*" multiple class="hidden" />
                 </div>
+                <input id="queueSearch" type="search" placeholder="Filter artist or song (e.g. Karan Aujla, Kendrick, Drake)..." class="queue-search" />
                 <div id="queueLockNote" class="muted small hidden">Playlist selection locked while driving</div>
-                <ul id="trackQueue" class="queue-list"></ul>
-                <div class="muted small mt-12">Streaming demo music via SoundHelix (free test MP3s). Load your own audio files for local L/R stereo panning!</div>
+                <ul id="trackQueue" class="queue-list queue-scroll"></ul>
+                <div class="muted small mt-12">Official 30s previews &amp; cover art via Apple iTunes Search API (stereo pan, SDVC &amp; ducking live). Tap ↗ on any track for full song.</div>
               </div>
             </div>
           </section>
@@ -438,6 +440,7 @@
     </div>
   </main>
 
+  <script src="playlist.js"></script>
   <script src="dsp.js"></script>
   <script src="app.js"></script>
 </body>

@@ -14,12 +14,7 @@ const BRANDS = {
   electric_ice: { label: 'Electric Ice', defaultEq: 'VOCAL_CLARITY', baseHz: 659.25, ratios: [1, 1.189, 1.5] },
 };
 
-const TRACKS = [
-  { id: 'trk_01', title: 'Midnight Autobahn', artist: 'SoundHelix · T. Schürger (Demo 1)', genre: 'Ambient Electronic', tag: 'SH1', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3', freqs: [220, 261.63, 329.63, 392] },
-  { id: 'trk_02', title: 'Acoustic Cabin Study', artist: 'SoundHelix · T. Schürger (Demo 2)', genre: 'Downtempo', tag: 'SH2', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3', freqs: [196, 246.94, 293.66, 369.99] },
-  { id: 'trk_03', title: 'Horizon Electric', artist: 'SoundHelix · T. Schürger (Demo 3)', genre: 'Synth Groove', tag: 'SH3', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3', freqs: [261.63, 311.13, 392, 466.16] },
-  { id: 'trk_04', title: 'Crimson Apex', artist: 'SoundHelix · T. Schürger (Demo 4)', genre: 'Driving Beat', tag: 'SH4', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3', freqs: [146.83, 220, 261.63, 329.63] },
-];
+/* TRACKS loaded from web/playlist.js (30 curated official Apple iTunes 30s previews) */
 
 const SCENARIOS = {
   PARKED_SHOWROOM: { label: 'Parked', speed: 0, amp: 0, gear: 'PARK', soc: 82, motor: 54, outside: 24, tires: [33.2, 33.0, 32.8, 32.6] },

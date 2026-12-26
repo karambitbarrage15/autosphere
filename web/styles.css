@@ -220,10 +220,22 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
 
 /* Media */
 .album-art {
-  width: 150px; height: 150px; border-radius: 24px; margin: 12px 0;
+  width: 156px; height: 156px; border-radius: 24px; margin: 12px 0; overflow: hidden;
   background: radial-gradient(circle at 30% 30%, var(--accent-soft), #121722 72%);
   border: 1px solid var(--border); display: grid; place-items: center; position: relative;
 }
+.album-art-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.queue-search {
+  width: 100%; background: var(--elevated); border: 1px solid var(--border); color: var(--text);
+  border-radius: 12px; padding: 9px 12px; font-size: 13px; margin-top: 6px; outline: none;
+}
+.queue-search:focus { border-color: var(--accent); }
+.queue-scroll { max-height: 360px; overflow-y: auto; padding-right: 4px; }
+.queue-row-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.queue-thumb { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; flex-shrink: 0; background: var(--track); }
+.queue-row-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.ext-link { color: var(--accent); text-decoration: none; font-size: 14px; padding: 4px 6px; border-radius: 8px; }
+.ext-link:hover { background: var(--accent-soft); }
 .vinyl-ring { position: absolute; width: 104px; height: 104px; border-radius: 50%; border: 2px dashed var(--accent); opacity: 0.55; }
 .album-art span { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 24px; color: var(--accent); }
 .badge-accent { background: var(--accent-soft); color: var(--accent); padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }

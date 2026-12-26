@@ -3,438 +3,560 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AutoSphere — Automotive Infotainment HMI (Interactive Demo)</title>
+  <title>AutoSphere — Automotive Infotainment HMI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Subtle Portfolio Showcase Strip -->
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <!-- Minimal top utility bar outside the head-unit bezel -->
   <header class="showcase-bar">
     <div class="showcase-brand">
-      <span class="dot-live"></span>
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="2.5"/></svg>
       <strong>AutoSphere</strong>
-      <span class="showcase-sub">Interactive Web Twin · Mirrors Android Kotlin + Java APK (Simulated Telemetry)</span>
+      <span class="showcase-sep"></span>
+      <span class="showcase-sub">Simulated IVI Concept · Web Twin of Kotlin/Java Android App</span>
     </div>
     <div class="showcase-actions">
-      <div class="form-switcher" role="group" aria-label="Automotive display size">
-        <button data-form="landscape" class="active">1280×720 IVI</button>
-        <button data-form="ultrawide">1920×720 Wide</button>
+      <div class="form-switcher" role="group" aria-label="Display configuration">
+        <button data-form="landscape" class="active">1280×720</button>
+        <button data-form="ultrawide">1920×720</button>
         <button data-form="portrait">Portrait</button>
       </div>
-      <a class="btn-link" href="https://github.com/karambitbarrage15/autosphere" target="_blank" rel="noopener">GitHub</a>
-      <a class="btn-apk" href="https://github.com/karambitbarrage15/autosphere/releases/tag/v1.0.0-mvp" target="_blank" rel="noopener">Download APK</a>
+      <a class="bar-link" href="https://github.com/karambitbarrage15/autosphere" target="_blank" rel="noopener">Source</a>
+      <a class="bar-cta" href="https://github.com/karambitbarrage15/autosphere/releases/tag/v1.0.0-mvp" target="_blank" rel="noopener">Android APK</a>
     </div>
   </header>
 
-  <!-- Main Automotive Cockpit Frame -->
+  <!-- Physical Head-Unit Display Bezel -->
   <main class="cockpit-stage">
-    <div class="cockpit-frame" id="cockpitFrame">
-      <!-- Adaptive Left Rail / Bottom Nav -->
-      <nav class="nav-rail" aria-label="Infotainment modules">
-        <button class="rail-btn active" data-screen="dashboard">
-          <svg viewBox="0 0 24 24"><path d="M3 12l9-8 9 8v8a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
-          <span data-i18n="nav_home">Home</span>
-        </button>
-        <button class="rail-btn" data-screen="media">
-          <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm12-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg>
-          <span data-i18n="nav_media">Media</span>
-        </button>
-        <button class="rail-btn rail-accent" data-screen="sound">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.5 5.5a9 9 0 0 0 0 13M18.5 5.5a9 9 0 0 1 0 13"/></svg>
-          <span data-i18n="nav_sound">Sound</span>
-        </button>
-        <button class="rail-btn" data-screen="vehicle">
-          <svg viewBox="0 0 24 24"><path d="M5 11l2-5h10l2 5M3 11h18v6a1 1 0 0 1-1 1h-1a2 2 0 0 1-4 0H9a2 2 0 0 1-4 0H4a1 1 0 0 1-1-1z"/></svg>
-          <span data-i18n="nav_vehicle">Vehicle</span>
-        </button>
-        <button class="rail-btn" data-screen="climate">
-          <svg viewBox="0 0 24 24"><path d="M12 2v20M4.9 4.9l14.2 14.2M2 12h20M19.1 4.9L4.9 19.1"/></svg>
-          <span data-i18n="nav_climate">Climate</span>
-        </button>
-        <div class="rail-spacer"></div>
-        <button class="rail-btn" data-screen="studio">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          <span data-i18n="nav_settings">Studio</span>
-        </button>
-      </nav>
+    <div class="bezel">
+      <div class="cockpit-frame" id="cockpitFrame">
+        <!-- Left Automotive Rail (Lynk&Co vertical cadence) -->
+        <nav class="nav-rail" aria-label="Infotainment modules">
+          <div class="rail-wordmark">AS</div>
+          <button class="rail-btn active" data-screen="dashboard" aria-label="Home">
+            <svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+            <span data-i18n="nav_home">Home</span>
+          </button>
+          <button class="rail-btn" data-screen="media" aria-label="Media">
+            <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            <span data-i18n="nav_media">Media</span>
+          </button>
+          <button class="rail-btn" data-screen="sound" aria-label="Sound">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.5 5.5a9 9 0 0 0 0 13M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+            <span data-i18n="nav_sound">Sound</span>
+          </button>
+          <button class="rail-btn" data-screen="vehicle" aria-label="Vehicle">
+            <svg viewBox="0 0 24 24"><path d="M5 11l2-5h10l2 5M3 11h18v6a1 1 0 0 1-1 1h-1a2 2 0 0 1-4 0H9a2 2 0 0 1-4 0H4a1 1 0 0 1-1-1z"/></svg>
+            <span data-i18n="nav_vehicle">Vehicle</span>
+          </button>
+          <button class="rail-btn" data-screen="climate" aria-label="Climate">
+            <svg viewBox="0 0 24 24"><path d="M12 2v20M4.9 4.9l14.2 14.2M2 12h20M19.1 4.9 4.9 19.1"/></svg>
+            <span data-i18n="nav_climate">Climate</span>
+          </button>
+          <div class="rail-spacer"></div>
+          <button class="rail-btn" data-screen="studio" aria-label="Studio">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            <span data-i18n="nav_settings">Studio</span>
+          </button>
+        </nav>
 
-      <!-- Main Column -->
-      <div class="cockpit-main">
-        <!-- Top Status Bar -->
-        <div class="top-bar">
-          <div class="clock-group">
-            <span id="tvClock" class="clock">22:45</span>
-            <span id="tvDate" class="date">Sat, 26 Dec</span>
-            <span id="tvOutsideTemp" class="outside-temp">24.0°C</span>
+        <!-- Main Head-Unit Surface -->
+        <div class="cockpit-main">
+          <!-- Slim Top System Strip -->
+          <div class="top-bar">
+            <div class="top-left">
+              <span id="tvBrandBadge" class="top-brand">STUDIO GOLD</span>
+              <button id="chipScenario" class="top-pill">Parked</button>
+            </div>
+            <div class="top-right">
+              <button id="chipBluetooth" class="icon-chip" title="Toggle Bluetooth Audio">
+                <svg viewBox="0 0 24 24"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg>
+                <span id="btLabel">BT</span>
+              </button>
+              <button id="btnVoiceAssist" class="icon-chip" title="Offline Voice Demo">
+                <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3M8 22h8"/></svg>
+              </button>
+              <button id="btnAlertBadge" class="icon-chip ok" title="Vehicle Alerts">
+                <svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+                <span id="alertCountText">OK</span>
+              </button>
+              <button id="chipProfile" class="profile-chip">
+                <span class="profile-avatar" id="profileInitial">A</span>
+                <span id="profileNameText">Driver A</span>
+              </button>
+            </div>
           </div>
-          <div class="top-controls">
-            <button id="chipScenario" class="pill pill-outline">Parked</button>
-            <button id="chipBluetooth" class="pill pill-ghost">BT Audio On</button>
-            <button id="chipProfile" class="pill pill-accent">Driver A</button>
-            <button id="btnVoiceAssist" class="pill pill-icon" title="Offline Voice Demo">MIC</button>
-            <button id="btnAlertBadge" class="pill pill-ok" title="Vehicle Alerts">✓</button>
+
+          <!-- Reactive Alert / Drive-Lockout Strip -->
+          <div id="alertBanner" class="alert-banner hidden" role="status">
+            <svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+            <span id="alertBannerText"></span>
           </div>
-        </div>
 
-        <!-- Reactive Alert / Lockout Banner -->
-        <div id="alertBanner" class="alert-banner hidden" role="status">
-          <span id="alertBannerText"></span>
-        </div>
-
-        <!-- Screen Viewport -->
-        <div class="screen-viewport">
-          <!-- 1. HOME DASHBOARD -->
-          <section id="screen-dashboard" class="screen active">
-            <div class="dash-grid">
-              <div class="card gauge-card">
-                <svg id="speedSvg" viewBox="0 0 240 240" class="speed-svg">
-                  <path id="gaugeTrack" d="M 42 184 A 96 96 0 1 1 198 184" fill="none" stroke-width="18" stroke-linecap="round"/>
-                  <path id="gaugeArc" d="M 42 184 A 96 96 0 1 1 198 184" fill="none" stroke-width="18" stroke-linecap="round"/>
-                  <text id="gaugeSpeed" x="120" y="130" text-anchor="middle" class="gauge-val">0</text>
-                  <text id="gaugeUnit" x="120" y="156" text-anchor="middle" class="gauge-unit">km/h</text>
-                  <text id="gaugeGear" x="120" y="196" text-anchor="middle" class="gauge-gear">P</text>
-                </svg>
-                <div id="dashAlertStatus" class="status-ok">All Systems Normal</div>
-              </div>
-
-              <div class="dash-mid">
-                <div class="card clickable" data-jump="vehicle">
-                  <div class="card-head">
-                    <span class="muted" data-i18n="label_battery_soc">EV Battery</span>
-                    <span id="dashBatteryPct" class="big-accent mono">82%</span>
+          <!-- Screen Viewport -->
+          <div class="screen-viewport">
+            <!-- 1. HOME DASHBOARD — 3 Full-Height Lynk&Co Pillars -->
+            <section id="screen-dashboard" class="screen active">
+              <div class="pillars">
+                <!-- Pillar 1: Driving Telemetry & Road Perspective -->
+                <article class="pillar pillar-drive clickable" data-jump="vehicle">
+                  <div class="pillar-bg bg-drive"></div>
+                  <div class="pillar-scrim-drive"></div>
+                  <div class="pillar-top-row">
+                    <div>
+                      <div class="pillar-label">Vehicle Telemetry</div>
+                      <div id="dashRangeTop" class="pillar-subhead tabular">340 km est. range</div>
+                    </div>
+                    <div id="speedLimitBadge" class="limit-ring tabular">80</div>
                   </div>
-                  <div class="progress-track"><div id="dashBatteryBar" class="progress-fill"></div></div>
-                  <div class="ev-stats">
-                    <span id="dashRange" class="mono bold">340 km</span>
-                    <span id="dashMotorTemp" class="mono muted">54.0°C</span>
-                    <span id="dashTpms" class="mono ok-text">Min 32.6 PSI</span>
+
+                  <div class="drive-center">
+                    <svg viewBox="0 0 220 220" class="speed-svg">
+                      <path id="gaugeTrack" d="M 40 176 A 88 88 0 1 1 180 176" fill="none" stroke-width="10" stroke-linecap="round"/>
+                      <path id="gaugeArc" d="M 40 176 A 88 88 0 1 1 180 176" fill="none" stroke-width="10" stroke-linecap="round"/>
+                    </svg>
+                    <div class="speed-readout">
+                      <span id="gaugeSpeed" class="speed-num tabular">0</span>
+                      <span id="gaugeUnit" class="speed-unit">km/h</span>
+                      <span id="gaugeGear" class="speed-gear">P</span>
+                    </div>
                   </div>
-                </div>
 
-                <div class="card clickable" data-jump="sound">
-                  <span class="muted" data-i18n="label_sound_stage">Acoustic Sound Stage</span>
-                  <div id="dashBrandTitle" class="brand-title">Studio Gold</div>
-                  <div id="dashSdvcMeta" class="mono small">SDVC +0.0 dB · Cabin 46 dBA</div>
-                </div>
-              </div>
-
-              <div class="card clickable dash-media" data-jump="media">
-                <span class="muted" data-i18n="label_now_playing">Now Playing</span>
-                <div id="dashTrackTitle" class="track-lg">Midnight Autobahn</div>
-                <div id="dashTrackArtist" class="muted small">AutoSphere Studio Ensemble</div>
-                <div class="inline-actions">
-                  <button id="btnDashPlay" class="btn-solid">Play</button>
-                  <button id="btnDashNext" class="btn-outline">Next ⏭</button>
-                </div>
-              </div>
-
-              <div class="card clickable dash-climate" data-jump="climate">
-                <span class="muted" data-i18n="label_cabin_temp">Cabin</span>
-                <div class="temp-row">
-                  <button id="btnDashTempMinus" class="btn-round">−</button>
-                  <span id="dashDriverTemp" class="temp-lg mono">22.0°C</span>
-                  <button id="btnDashTempPlus" class="btn-round">+</button>
-                </div>
-                <div id="dashClimateMeta" class="muted small">A/C ON · AUTO · Fan 3</div>
-              </div>
-            </div>
-          </section>
-
-          <!-- 2. MEDIA PLAYER -->
-          <section id="screen-media" class="screen">
-            <div class="two-col">
-              <div class="card center-stack">
-                <div id="mediaRoute" class="badge-accent">Pixel 9 Pro (BT Audio) · LDAC Sim</div>
-                <div id="mediaArt" class="album-art">
-                  <img id="mediaArtImg" alt="Album cover" class="album-art-img hidden" />
-                  <div class="vinyl-ring" id="mediaArtRing"></div>
-                  <span id="mediaArtLabel">KAR</span>
-                </div>
-                <h2 id="mediaTitle">Midnight Autobahn</h2>
-                <p id="mediaArtist" class="muted">AutoSphere Studio Ensemble</p>
-                <div id="mediaFocusPill" class="focus-pill mono">Focus: MEDIA_PLAYBACK · SDVC +0.0 dB</div>
-                <div class="seek-wrap">
-                  <input id="seekProgress" type="range" min="0" max="100" value="0" />
-                  <div class="seek-times mono"><span id="mediaPos">0:00</span><span id="mediaDur">0:16</span></div>
-                </div>
-                <div class="transport">
-                  <button id="btnMediaPrev" class="btn-round-lg">⏮</button>
-                  <button id="btnMediaPlay" class="btn-solid-lg">Play</button>
-                  <button id="btnMediaNext" class="btn-round-lg">⏭</button>
-                </div>
-                <div class="vol-wrap">
-                  <span class="muted small">Volume</span>
-                  <input id="seekVolume" type="range" min="0" max="100" value="72" />
-                </div>
-              </div>
-
-              <div class="card">
-                <div class="card-head">
-                  <h3 id="queueHeader" data-i18n="label_playlist">Queue (30)</h3>
-                  <label class="btn-chip" for="localAudioInput" style="cursor:pointer;">+ Load MP3/WAV</label>
-                  <input id="localAudioInput" type="file" accept="audio/*" multiple class="hidden" />
-                </div>
-                <input id="queueSearch" type="search" placeholder="Filter artist or song (e.g. Karan Aujla, Kendrick, Drake)..." class="queue-search" />
-                <div id="queueLockNote" class="muted small hidden">Playlist selection locked while driving</div>
-                <ul id="trackQueue" class="queue-list queue-scroll"></ul>
-                <div class="muted small mt-12">Official 30s previews &amp; cover art via Apple iTunes Search API (stereo pan, SDVC &amp; ducking live). Tap ↗ on any track for full song.</div>
-              </div>
-            </div>
-          </section>
-
-          <!-- 3. SOUND STAGE & SDVC (HARMAN HERO) -->
-          <section id="screen-sound" class="screen">
-            <div class="two-col">
-              <div class="card center-stack">
-                <h3 data-i18n="label_sound_stage">Acoustic Sound Stage</h3>
-                <p class="muted small">Drag the glowing focal puck inside the cabin to tune 4.1 speaker gains</p>
-                <div class="cabin-pad" id="cabinPad" role="application" aria-label="Sound stage focal point">
-                  <span class="spk spk-fl">FL</span>
-                  <span class="spk spk-fr">FR</span>
-                  <span class="spk spk-rl">RL</span>
-                  <span class="spk spk-rr">RR</span>
-                  <div class="seat seat-fl"></div>
-                  <div class="seat seat-fr"></div>
-                  <div class="seat seat-rl"></div>
-                  <div class="seat seat-rr"></div>
-                  <div class="ripple r1" id="ripple1"></div>
-                  <div class="ripple r2" id="ripple2"></div>
-                  <div class="focal-puck" id="focalPuck"></div>
-                </div>
-                <div class="preset-row">
-                  <button class="btn-chip" data-stage="all">All Seats</button>
-                  <button class="btn-chip" data-stage="driver">Driver</button>
-                  <button class="btn-chip" data-stage="rear">Rear</button>
-                  <button class="btn-chip" data-stage="studio">Studio</button>
-                </div>
-              </div>
-
-              <div class="stack-col">
-                <div class="card">
-                  <div class="card-head">
-                    <h3 id="activeEqTitle" class="accent-text">Reference · Studio Gold</h3>
-                    <button id="btnPreviewChime" class="btn-solid small-btn">Preview Chime</button>
+                  <div class="drive-footer">
+                    <div class="energy-bar-wrap">
+                      <div class="energy-meta">
+                        <span>Battery</span>
+                        <strong id="dashBatteryPct" class="tabular">82%</strong>
+                      </div>
+                      <div class="energy-track"><div id="dashBatteryBar" class="energy-fill"></div></div>
+                    </div>
+                    <div class="drive-mini-stats tabular">
+                      <span id="dashMotorTemp">54.0°C</span>
+                      <span id="dashTpms">32.6 PSI</span>
+                      <span id="dashAlertStatus" class="status-ok">Normal</span>
+                    </div>
                   </div>
-                  <div id="speakerGains" class="gain-grid mono"></div>
-                  <div class="eq-bars" id="eqBars"></div>
-                </div>
+                </article>
 
-                <div class="card">
-                  <h4 data-i18n="label_eq_presets">Equalizer Preset</h4>
-                  <div class="preset-row" id="eqPresetRow"></div>
-                </div>
-
-                <div class="card">
-                  <h4 data-i18n="label_sdvc">SDVC Speed Compensation</h4>
-                  <div id="sdvcReadout" class="accent-text mono small">Boost: +0.0 dB · Cabin Noise Est. 46 dBA</div>
-                  <input id="seekSdvc" type="range" min="0" max="100" value="65" />
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <!-- 4. VEHICLE DIAGNOSTICS & CAN INSPECTOR -->
-          <section id="screen-vehicle" class="screen">
-            <div class="two-col">
-              <div class="stack-col">
-                <div class="card">
-                  <div id="vehSummary" class="accent-text mono bold">0 km/h · SOC 82% · SOH 96% · 340 km</div>
-                  <div id="tpmsGrid" class="tpms-grid mono"></div>
-                  <div class="muted small">Speed &amp; Thermal Trend (History Sparkline)</div>
-                  <canvas id="sparklineCanvas" width="460" height="84"></canvas>
-                </div>
-
-                <div class="card">
-                  <h4>Telemetry Simulator Controls</h4>
-                  <div class="gear-row" id="gearRow">
-                    <button class="btn-chip active" data-gear="PARK">P</button>
-                    <button class="btn-chip" data-gear="REVERSE">R</button>
-                    <button class="btn-chip" data-gear="NEUTRAL">N</button>
-                    <button class="btn-chip" data-gear="DRIVE">D</button>
+                <!-- Pillar 2: Hero Media Deck (Centered Cover + Ring Transport) -->
+                <article class="pillar pillar-media clickable" data-jump="media">
+                  <img id="dashArtBg" class="media-bleed" alt="" />
+                  <div class="pillar-scrim-media"></div>
+                  <div class="pillar-top-row center-only">
+                    <span class="pillar-label" data-i18n="label_now_playing">Now Playing</span>
                   </div>
-                  <label class="slider-lbl">Speed Override <span id="lblSpeed" class="mono">0 km/h</span>
-                    <input id="seekSpeed" type="range" min="0" max="160" value="0" />
-                  </label>
-                  <label class="slider-lbl">FL Tire PSI <span id="lblFlPsi" class="mono">33.2 PSI</span>
-                    <input id="seekFlPsi" type="range" min="18" max="40" step="0.2" value="33.2" />
-                  </label>
-                  <label class="slider-lbl">Motor Temp °C <span id="lblMotorC" class="mono">54°C</span>
-                    <input id="seekMotor" type="range" min="40" max="120" value="54" />
-                  </label>
-                  <div class="preset-row">
-                    <button id="btnDoorFl" class="btn-outline">FL Door: CLOSED</button>
-                    <button id="btnToggleCan" class="btn-outline">CAN Inspector</button>
+
+                  <div class="hero-media-center">
+                    <div class="hero-cover-wrap">
+                      <img id="dashArtImg" class="hero-cover" alt="Album cover" />
+                    </div>
+                    <h2 id="dashTrackTitle" class="hero-title truncate">Tauba Tauba</h2>
+                    <p id="dashTrackArtist" class="hero-artist truncate">Karan Aujla</p>
+                  </div>
+
+                  <div class="hero-transport">
+                    <button id="btnDashPrev" class="transport-ghost" aria-label="Previous track">
+                      <svg viewBox="0 0 24 24"><path d="M19 20 9 12l10-8v16zM5 19V5"/></svg>
+                    </button>
+                    <button id="btnDashPlay" class="transport-ring" aria-label="Play or pause">
+                      <svg id="dashPlayIcon" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8V4z" fill="currentColor" stroke="none"/></svg>
+                    </button>
+                    <button id="btnDashNext" class="transport-ghost" aria-label="Next track">
+                      <svg viewBox="0 0 24 24"><path d="m5 4 10 8-10 8V4zM19 5v14"/></svg>
+                    </button>
+                  </div>
+
+                  <div class="hairline-progress"><span id="dashProgFill"></span></div>
+                </article>
+
+                <!-- Pillar 3: Cabin Atmosphere & Acoustic Status -->
+                <article class="pillar pillar-atmos clickable" data-jump="sound">
+                  <div class="pillar-bg bg-atmos"></div>
+                  <div class="pillar-scrim-atmos"></div>
+                  <div class="atmos-orb"></div>
+
+                  <div class="pillar-top-row">
+                    <div>
+                      <div class="pillar-label">Environment</div>
+                      <div id="dashBrandTitle" class="pillar-subhead">Studio Gold</div>
+                    </div>
+                    <span id="dashOutsideTemp" class="atmos-temp tabular">24°</span>
+                  </div>
+
+                  <div class="atmos-rows">
+                    <div class="atmos-row">
+                      <span>Cabin Target</span>
+                      <strong id="dashCabinVal" class="tabular">22.0°C</strong>
+                    </div>
+                    <div class="atmos-row">
+                      <span>SDVC Boost</span>
+                      <strong id="dashSdvcMeta" class="tabular">+0.0 dB</strong>
+                    </div>
+                    <div class="atmos-row">
+                      <span>Road Noise Est.</span>
+                      <strong id="dashNoiseMeta" class="tabular">46 dBA</strong>
+                    </div>
+                    <div class="atmos-row">
+                      <span>Audio Focus</span>
+                      <strong id="dashFocusMeta">Idle</strong>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </section>
+
+            <!-- 2. MEDIA PLAYER (30 Curated Real Tracks + Cover Art + Stereo Pan) -->
+            <section id="screen-media" class="screen">
+              <div class="split-panel">
+                <div class="panel media-deck-panel">
+                  <img id="mediaBleedBg" class="media-bleed" alt="" />
+                  <div class="pillar-scrim-media"></div>
+                  <div class="media-deck-inner">
+                    <div id="mediaRoute" class="route-tag">Pixel 9 Pro · BT Audio · LDAC Sim</div>
+                    <div class="album-art">
+                      <img id="mediaArtImg" alt="Album cover" class="album-art-img" />
+                    </div>
+                    <h2 id="mediaTitle" class="deck-title">Tauba Tauba</h2>
+                    <p id="mediaArtist" class="deck-sub">Karan Aujla</p>
+                    <div id="mediaFocusPill" class="focus-chip tabular">Focus: IDLE · SDVC +0.0 dB</div>
+
+                    <div class="seek-wrap">
+                      <input id="seekProgress" type="range" min="0" max="100" value="0" />
+                      <div class="seek-times tabular"><span id="mediaPos">0:00</span><span id="mediaDur">0:30</span></div>
+                    </div>
+
+                    <div class="hero-transport">
+                      <button id="btnMediaPrev" class="transport-ghost" aria-label="Previous">
+                        <svg viewBox="0 0 24 24"><path d="M19 20 9 12l10-8v16zM5 19V5"/></svg>
+                      </button>
+                      <button id="btnMediaPlay" class="transport-ring" aria-label="Play or pause">
+                        <svg id="mediaPlayIcon" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8V4z" fill="currentColor" stroke="none"/></svg>
+                      </button>
+                      <button id="btnMediaNext" class="transport-ghost" aria-label="Next">
+                        <svg viewBox="0 0 24 24"><path d="m5 4 10 8-10 8V4zM19 5v14"/></svg>
+                      </button>
+                    </div>
+
+                    <div class="vol-wrap">
+                      <svg viewBox="0 0 24 24" class="mini-svg"><path d="M11 5 6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7"/></svg>
+                      <input id="seekVolume" type="range" min="0" max="100" value="72" />
+                    </div>
                   </div>
                 </div>
 
-                <div class="card hidden" id="canPanel">
-                  <h4 class="accent-text">Simulated CAN / VHAL Signal Frames</h4>
-                  <div id="canList" class="can-list mono"></div>
+                <div class="panel queue-panel">
+                  <div class="panel-head">
+                    <h3 id="queueHeader">Queue (30)</h3>
+                    <label class="soft-btn" for="localAudioInput">Load Audio</label>
+                    <input id="localAudioInput" type="file" accept="audio/*" multiple class="hidden" />
+                  </div>
+                  <input id="queueSearch" type="search" placeholder="Filter song or artist…" class="queue-search" />
+                  <div id="queueLockNote" class="lock-note hidden">Queue selection locked while driving</div>
+                  <ul id="trackQueue" class="queue-list queue-scroll"></ul>
+                  <p class="fine-print">30s legal previews &amp; cover art via Apple iTunes Search API. Live stereo pan, SDVC &amp; ducking enabled.</p>
+                </div>
+              </div>
+            </section>
+
+            <!-- 3. SOUND STAGE & SDVC (HARMAN Brand Experience Flagship) -->
+            <section id="screen-sound" class="screen">
+              <div class="split-panel">
+                <div class="panel center-panel">
+                  <div class="panel-head full-w">
+                    <h3 data-i18n="label_sound_stage">Acoustic Sound Stage</h3>
+                    <button id="btnPreviewChime" class="soft-btn accent-btn">Play Chime</button>
+                  </div>
+                  <p class="muted small">Drag focal point inside cabin to attenuate 4.1 speakers and pan stereo output live</p>
+                  <div class="cabin-pad" id="cabinPad" role="application" aria-label="Cabin sound stage focal point">
+                    <span class="spk spk-fl">FL</span>
+                    <span class="spk spk-fr">FR</span>
+                    <span class="spk spk-rl">RL</span>
+                    <span class="spk spk-rr">RR</span>
+                    <div class="seat seat-fl"></div>
+                    <div class="seat seat-fr"></div>
+                    <div class="seat seat-rl"></div>
+                    <div class="seat seat-rr"></div>
+                    <div class="ripple r1" id="ripple1"></div>
+                    <div class="ripple r2" id="ripple2"></div>
+                    <div class="focal-puck" id="focalPuck"></div>
+                  </div>
+                  <div class="seg-row">
+                    <button class="seg-btn" data-stage="all">All Seats</button>
+                    <button class="seg-btn" data-stage="driver">Driver</button>
+                    <button class="seg-btn" data-stage="rear">Rear</button>
+                    <button class="seg-btn" data-stage="studio">Studio</button>
+                  </div>
+                </div>
+
+                <div class="stack-panel">
+                  <div class="panel">
+                    <div class="panel-head">
+                      <h3 id="activeEqTitle">Reference · Studio Gold</h3>
+                    </div>
+                    <div id="speakerGains" class="gain-grid tabular"></div>
+                    <div class="eq-bars" id="eqBars"></div>
+                  </div>
+
+                  <div class="panel">
+                    <h4 data-i18n="label_eq_presets">Equalizer Curve</h4>
+                    <div class="seg-row" id="eqPresetRow"></div>
+                  </div>
+
+                  <div class="panel">
+                    <div class="panel-head">
+                      <h4 data-i18n="label_sdvc">SDVC Compensation</h4>
+                      <span id="sdvcReadout" class="accent-text small tabular">+0.0 dB · 46 dBA</span>
+                    </div>
+                    <input id="seekSdvc" type="range" min="0" max="100" value="65" />
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 4. VEHICLE DIAGNOSTICS & CAN INSPECTOR -->
+            <section id="screen-vehicle" class="screen">
+              <div class="split-panel">
+                <div class="stack-panel">
+                  <div class="panel photo-panel">
+                    <div class="pillar-bg bg-vehicle"></div>
+                    <div class="pillar-scrim-dark"></div>
+                    <div class="photo-inner">
+                      <div id="vehSummary" class="accent-text bold tabular">0 km/h · SOC 82% · SOH 96% · 340 km</div>
+                      <div id="tpmsGrid" class="tpms-grid tabular"></div>
+                      <canvas id="sparklineCanvas" width="460" height="82"></canvas>
+                    </div>
+                  </div>
+
+                  <div class="panel">
+                    <div class="panel-head">
+                      <h4>Telemetry Controls</h4>
+                      <div class="inline-actions">
+                        <button id="btnDoorFl" class="soft-btn">FL Door: Closed</button>
+                        <button id="btnToggleCan" class="soft-btn">CAN Bus</button>
+                      </div>
+                    </div>
+                    <div class="gear-row" id="gearRow">
+                      <button class="seg-btn active" data-gear="PARK">P</button>
+                      <button class="seg-btn" data-gear="REVERSE">R</button>
+                      <button class="seg-btn" data-gear="NEUTRAL">N</button>
+                      <button class="seg-btn" data-gear="DRIVE">D</button>
+                    </div>
+                    <label class="slider-lbl">Speed Override <span id="lblSpeed" class="tabular">0 km/h</span>
+                      <input id="seekSpeed" type="range" min="0" max="160" value="0" />
+                    </label>
+                    <label class="slider-lbl">FL Tire Pressure <span id="lblFlPsi" class="tabular">33.2 PSI</span>
+                      <input id="seekFlPsi" type="range" min="18" max="40" step="0.2" value="33.2" />
+                    </label>
+                    <label class="slider-lbl">Motor Coolant <span id="lblMotorC" class="tabular">54°C</span>
+                      <input id="seekMotor" type="range" min="40" max="120" value="54" />
+                    </label>
+                  </div>
+
+                  <div class="panel hidden" id="canPanel">
+                    <h4 class="accent-text">Simulated CAN / VHAL Frames</h4>
+                    <div id="canList" class="can-list mono"></div>
+                  </div>
+                </div>
+
+                <div class="panel">
+                  <div class="panel-head">
+                    <h3>Alert History</h3>
+                    <div class="inline-actions">
+                      <button id="btnReplayTrace" class="soft-btn">Replay</button>
+                      <button id="btnExportCsv" class="soft-btn accent-btn">Export CSV</button>
+                    </div>
+                  </div>
+                  <ul id="alertLogList" class="alert-list"></ul>
+                </div>
+              </div>
+            </section>
+
+            <!-- 5. DUAL-ZONE CLIMATE -->
+            <section id="screen-climate" class="screen">
+              <div class="panel photo-panel climate-hero">
+                <div class="pillar-bg bg-climate"></div>
+                <div class="pillar-scrim-dark"></div>
+                <div class="climate-zones">
+                  <div class="zone-block">
+                    <span class="muted small" data-i18n="label_driver_zone">Driver Zone</span>
+                    <div id="climDriverTemp" class="temp-xl tabular">22.0°C</div>
+                    <div class="inline-actions">
+                      <button id="btnClimDrvMinus" class="round-btn">−</button>
+                      <button id="btnClimDrvPlus" class="round-btn">+</button>
+                    </div>
+                  </div>
+                  <div class="zone-block">
+                    <span class="muted small" data-i18n="label_passenger_zone">Passenger Zone</span>
+                    <div id="climPassTemp" class="temp-xl tabular">22.0°C</div>
+                    <div class="inline-actions">
+                      <button id="btnClimPassMinus" class="round-btn">−</button>
+                      <button id="btnClimPassPlus" class="round-btn">+</button>
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              <div class="card">
-                <div class="card-head">
-                  <h3>Alert History</h3>
+              <div class="panel mt-12">
+                <div class="panel-head">
+                  <span id="climFanLabel" class="bold tabular">Fan Speed · 3 / 7</span>
                   <div class="inline-actions">
-                    <button id="btnReplayTrace" class="btn-chip">Replay Drive</button>
-                    <button id="btnExportCsv" class="btn-outline small-btn">Export CSV</button>
+                    <button id="btnSeatDrv" class="soft-btn">Driver Seat: OFF</button>
+                    <button id="btnSeatPass" class="soft-btn">Pass. Seat: OFF</button>
                   </div>
                 </div>
-                <ul id="alertLogList" class="alert-list"></ul>
-              </div>
-            </div>
-          </section>
-
-          <!-- 5. DUAL-ZONE CLIMATE -->
-          <section id="screen-climate" class="screen">
-            <div class="climate-zones">
-              <div class="card center-stack">
-                <span class="muted" data-i18n="label_driver_zone">Driver Zone</span>
-                <div id="climDriverTemp" class="temp-xl mono">22.0°C</div>
-                <div class="inline-actions">
-                  <button id="btnClimDrvMinus" class="btn-round-lg">−</button>
-                  <button id="btnClimDrvPlus" class="btn-round-lg">+</button>
+                <input id="seekFan" type="range" min="0" max="7" value="3" />
+                <div class="seg-row">
+                  <button id="btnSync" class="seg-btn active">SYNC</button>
+                  <button id="btnAc" class="seg-btn active">A/C</button>
+                  <button id="btnAuto" class="seg-btn active">AUTO</button>
+                  <button id="btnRecirc" class="seg-btn">RECIRC</button>
+                  <button id="btnFrontDef" class="seg-btn">Front Defrost</button>
+                  <button id="btnRearDef" class="seg-btn">Rear Defrost</button>
                 </div>
               </div>
-              <div class="card center-stack">
-                <span class="muted" data-i18n="label_passenger_zone">Passenger Zone</span>
-                <div id="climPassTemp" class="temp-xl mono">22.0°C</div>
-                <div class="inline-actions">
-                  <button id="btnClimPassMinus" class="btn-round-lg">−</button>
-                  <button id="btnClimPassPlus" class="btn-round-lg">+</button>
-                </div>
-              </div>
-            </div>
-            <div class="card mt-12">
-              <div class="card-head">
-                <span id="climFanLabel" class="bold">Fan Speed: 3 / 7</span>
-              </div>
-              <input id="seekFan" type="range" min="0" max="7" value="3" />
-              <div class="preset-row mt-12">
-                <button id="btnSync" class="btn-toggle active">SYNC</button>
-                <button id="btnAc" class="btn-toggle active">A/C</button>
-                <button id="btnAuto" class="btn-toggle active">AUTO</button>
-                <button id="btnRecirc" class="btn-toggle">RECIRC</button>
-                <button id="btnFrontDef" class="btn-toggle">F.DEF</button>
-                <button id="btnRearDef" class="btn-toggle">R.DEF</button>
-              </div>
-              <div class="two-col mt-12">
-                <button id="btnSeatDrv" class="btn-outline">Driver Seat: OFF</button>
-                <button id="btnSeatPass" class="btn-outline">Pass. Seat: OFF</button>
-              </div>
-            </div>
-          </section>
+            </section>
 
-          <!-- 6. BRAND STUDIO & SETTINGS -->
-          <section id="screen-studio" class="screen">
-            <div class="card">
-              <h3>Brand Experience Identity</h3>
-              <p class="muted small">Switches HMI palette tokens, gauge accents, default EQ curve, and synthesized brand chime timbre.</p>
-              <div class="brand-cards">
-                <button class="brand-card" data-brand="studio_gold">
-                  <span class="swatch swatch-gold"></span>
-                  <strong>Studio Gold</strong>
-                  <span class="muted small">Reference · 523 Hz Triad</span>
-                </button>
-                <button class="brand-card" data-brand="sport_crimson">
-                  <span class="swatch swatch-crimson"></span>
-                  <strong>Sport Crimson</strong>
-                  <span class="muted small">Deep Bass · 440 Hz Fifth</span>
-                </button>
-                <button class="brand-card" data-brand="electric_ice">
-                  <span class="swatch swatch-ice"></span>
-                  <strong>Electric Ice</strong>
-                  <span class="muted small">Vocal Clarity · 659 Hz Chime</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="two-col mt-12">
-              <div class="card">
-                <h4>Display Units</h4>
-                <div class="preset-row">
-                  <button id="btnUnitMetric" class="btn-chip active">Metric (km/h · °C)</button>
-                  <button id="btnUnitImperial" class="btn-chip">Imperial (mph · °F)</button>
-                </div>
-                <h4 class="mt-12">Language (i18n Demo)</h4>
-                <div class="preset-row">
-                  <button id="btnLangEn" class="btn-chip active">English (EN)</button>
-                  <button id="btnLangDe" class="btn-chip">Deutsch (DE)</button>
+            <!-- 6. BRAND STUDIO & REFERENCE GALLERY -->
+            <section id="screen-studio" class="screen">
+              <div class="panel">
+                <h3>Brand Experience Identity</h3>
+                <p class="muted small">Switches cockpit palette tokens, instrument accents, default EQ curve, and brand chime timbre.</p>
+                <div class="brand-cards">
+                  <button class="brand-card" data-brand="studio_gold">
+                    <span class="swatch swatch-gold"></span>
+                    <strong>Studio Gold</strong>
+                    <span class="muted small">Reference · 523 Hz Triad</span>
+                  </button>
+                  <button class="brand-card" data-brand="sport_crimson">
+                    <span class="swatch swatch-crimson"></span>
+                    <strong>Sport Crimson</strong>
+                    <span class="muted small">Deep Bass · 440 Hz Fifth</span>
+                  </button>
+                  <button class="brand-card" data-brand="electric_ice">
+                    <span class="swatch swatch-ice"></span>
+                    <strong>Electric Ice</strong>
+                    <span class="muted small">Vocal Clarity · 659 Hz Chime</span>
+                  </button>
                 </div>
               </div>
 
-              <div class="card">
-                <h4>Safety &amp; Native Android APK</h4>
-                <label class="switch-row">
-                  <span>Safety Drive Lockout (speed &gt; 0)</span>
-                  <input id="chkLockout" type="checkbox" checked />
-                </label>
-                <p class="muted small mt-12">This live page mirrors the native Kotlin + Java Android app (`AutoSphere`). Download the full Media3 + Room + Hilt APK below.</p>
-                <div class="inline-actions mt-12">
-                  <a class="btn-apk" href="https://github.com/karambitbarrage15/autosphere/releases/tag/v1.0.0-mvp" target="_blank" rel="noopener">Download Android APK</a>
-                  <a class="btn-outline link-btn" href="https://github.com/karambitbarrage15/autosphere" target="_blank" rel="noopener">View Source</a>
+              <div class="split-panel mt-12">
+                <div class="panel">
+                  <h4>Display Units &amp; Language</h4>
+                  <div class="seg-row">
+                    <button id="btnUnitMetric" class="seg-btn active">Metric (km/h · °C)</button>
+                    <button id="btnUnitImperial" class="seg-btn">Imperial (mph · °F)</button>
+                  </div>
+                  <div class="seg-row mt-8">
+                    <button id="btnLangEn" class="seg-btn active">English</button>
+                    <button id="btnLangDe" class="seg-btn">Deutsch</button>
+                  </div>
+                  <label class="switch-row mt-8">
+                    <span>Safety Drive Lockout (speed &gt; 0)</span>
+                    <input id="chkLockout" type="checkbox" checked />
+                  </label>
+                </div>
+
+                <div class="panel">
+                  <div class="panel-head">
+                    <h4>Native Android App</h4>
+                    <a class="bar-cta" href="https://github.com/karambitbarrage15/autosphere/releases/tag/v1.0.0-mvp" target="_blank" rel="noopener">Download APK</a>
+                  </div>
+                  <p class="muted small">Kotlin + Java 6-module Clean Architecture build with Media3, Room, DataStore, Hilt, and 25 passing JVM unit tests.</p>
+                  <a class="fine-link" href="https://github.com/karambitbarrage15/autosphere" target="_blank" rel="noopener">github.com/karambitbarrage15/autosphere</a>
                 </div>
               </div>
+
+              <div class="panel mt-12">
+                <h4>Design Reference Gallery</h4>
+                <p class="muted small">Automotive HMI studies provided as visual inspiration for this concept.</p>
+                <div class="ref-gallery">
+                  <figure><img src="assets/refs/ref_lynkco_ui.jpg" alt="Lynk & Co Car UI reference" loading="lazy" /><figcaption>Lynk &amp; Co HMI</figcaption></figure>
+                  <figure><img src="assets/refs/ref_behance_dash.jpg" alt="Car Dashboard dark theme reference" loading="lazy" /><figcaption>Dashboard Concept</figcaption></figure>
+                  <figure><img src="assets/refs/ref_luxeed_s7.jpg" alt="EV cockpit reference" loading="lazy" /><figcaption>EV Driver Cockpit</figcaption></figure>
+                  <figure><img src="assets/refs/ref_hmi_music.jpg" alt="HMI Music night mode reference" loading="lazy" /><figcaption>Night Music HMI</figcaption></figure>
+                  <figure><img src="assets/refs/ref_maserati.jpg" alt="Luxury cabin climate reference" loading="lazy" /><figcaption>Cabin Interior</figcaption></figure>
+                  <figure><img src="assets/refs/ref_li_l9.jpg" alt="Wide infotainment display reference" loading="lazy" /><figcaption>Wide Display</figcaption></figure>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Sleek Lynk&Co-Style Bottom Climate & Status Dock -->
+          <footer class="bottom-dock">
+            <div class="dock-temp-group">
+              <button id="btnDockTempMinus" class="dock-step" aria-label="Decrease driver temperature">
+                <svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
+              </button>
+              <span id="dockDriverTemp" class="dock-temp tabular">22.0°</span>
+              <button id="btnDockTempPlus" class="dock-step" aria-label="Increase driver temperature">
+                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
             </div>
-          </section>
+
+            <div class="dock-now">
+              <img id="dockThumb" class="dock-thumb" alt="" />
+              <div class="truncate">
+                <div id="dockTitle" class="dock-title truncate">Tauba Tauba</div>
+                <div id="dockSub" class="dock-sub truncate">Karan Aujla</div>
+              </div>
+              <button id="btnDockPlay" class="dock-step" aria-label="Play or pause">
+                <svg id="dockPlayIcon" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8V4z" fill="currentColor" stroke="none"/></svg>
+              </button>
+              <button id="btnDockNext" class="dock-step" aria-label="Next track">
+                <svg viewBox="0 0 24 24"><path d="m5 4 10 8-10 8V4zM19 5v14"/></svg>
+              </button>
+            </div>
+
+            <div class="dock-meta tabular">
+              <span id="tvOutsideTemp" class="dock-out">24°</span>
+              <span id="tvClock" class="dock-clock">22:45</span>
+              <span id="tvDate" class="dock-date">Sat, 26 Dec</span>
+            </div>
+          </footer>
         </div>
 
-        <!-- Persistent Mini-Player + Quick Climate Dock -->
-        <div class="bottom-dock">
-          <div class="dock-climate">
-            <button id="btnDockTempMinus" class="btn-round-sm">−</button>
-            <span id="dockDriverTemp" class="mono bold">22.0°C</span>
-            <button id="btnDockTempPlus" class="btn-round-sm">+</button>
-          </div>
-          <div class="dock-track">
-            <div id="dockTitle" class="bold truncate">Midnight Autobahn</div>
-            <div id="dockSub" class="accent-text small truncate">AutoSphere Studio Ensemble</div>
-          </div>
-          <div class="dock-controls">
-            <button id="btnDockPlay" class="btn-solid small-btn">▶</button>
-            <button id="btnDockNext" class="btn-outline small-btn">⏭</button>
+        <!-- Reverse Park Assist Overlay -->
+        <div id="reverseOverlay" class="modal-overlay hidden">
+          <div class="reverse-box">
+            <h2 class="caution-text" data-i18n="reverse_title">REVERSE · Simulated Park Assist</h2>
+            <canvas id="parkCanvas" width="340" height="230"></canvas>
+            <button id="btnShiftPark" class="soft-btn accent-btn lg-btn">Shift to Park</button>
           </div>
         </div>
-      </div>
 
-      <!-- Reverse Park Assist Overlay -->
-      <div id="reverseOverlay" class="modal-overlay hidden">
-        <div class="reverse-box">
-          <h2 class="caution-text" data-i18n="reverse_title">REVERSE · Simulated Park Assist</h2>
-          <canvas id="parkCanvas" width="340" height="230"></canvas>
-          <button id="btnShiftPark" class="btn-solid-lg">Shift to P</button>
-        </div>
-      </div>
-
-      <!-- Profile Switcher Modal -->
-      <div id="profileModal" class="modal-overlay hidden">
-        <div class="modal-card">
-          <h3>Select Driver Profile</h3>
-          <div class="modal-list">
-            <button class="modal-item" data-profile="DRIVER_A"><strong>Driver A</strong><span class="muted small">Studio Gold · Metric · 22°C</span></button>
-            <button class="modal-item" data-profile="DRIVER_B"><strong>Driver B</strong><span class="muted small">Electric Ice · Imperial · 19.5°C</span></button>
-            <button class="modal-item" data-profile="VALET"><strong>Valet Mode</strong><span class="muted small">60 km/h alert · Brand/EQ locked</span></button>
+        <!-- Profile Switcher Sheet -->
+        <div id="profileModal" class="modal-overlay hidden">
+          <div class="modal-card">
+            <h3>Select Driver Profile</h3>
+            <div class="modal-list">
+              <button class="modal-item" data-profile="DRIVER_A"><strong>Driver A</strong><span class="muted small">Studio Gold · Metric · 22.0°C</span></button>
+              <button class="modal-item" data-profile="DRIVER_B"><strong>Driver B</strong><span class="muted small">Electric Ice · Imperial · 19.5°C</span></button>
+              <button class="modal-item" data-profile="VALET"><strong>Valet Mode</strong><span class="muted small">60 km/h alert · Brand &amp; EQ locked</span></button>
+            </div>
+            <button class="soft-btn" data-close="profileModal">Close</button>
           </div>
-          <button class="btn-outline mt-12" data-close="profileModal">Close</button>
         </div>
-      </div>
 
-      <!-- Offline Voice Assist Modal -->
-      <div id="voiceModal" class="modal-overlay hidden">
-        <div class="modal-card center-stack">
-          <h3>Offline Voice Assist Demo</h3>
-          <div class="voice-bars" id="voiceBars"></div>
-          <p class="muted small">Tap a demo command (ducks audio → executes Use Case → resumes):</p>
-          <div class="modal-list full-w">
-            <button class="modal-item" data-voice="Set driver temp to 21°C">“Set driver temp to 21°C”</button>
-            <button class="modal-item" data-voice="Enable rear defrost">“Enable rear defrost”</button>
-            <button class="modal-item" data-voice="Switch to Electric Ice">“Switch to Electric Ice”</button>
-            <button class="modal-item" data-voice="Next track">“Next track”</button>
+        <!-- Offline Voice Assist Demo -->
+        <div id="voiceModal" class="modal-overlay hidden">
+          <div class="modal-card center-panel">
+            <h3>Offline Voice Assist</h3>
+            <div class="voice-bars" id="voiceBars"></div>
+            <p class="muted small">Ducks playback, runs the matching command, then restores audio.</p>
+            <div class="modal-list full-w">
+              <button class="modal-item" data-voice="Set driver temp to 21°C">Set driver temp to 21°C</button>
+              <button class="modal-item" data-voice="Enable rear defrost">Enable rear defrost</button>
+              <button class="modal-item" data-voice="Switch to Electric Ice">Switch to Electric Ice</button>
+              <button class="modal-item" data-voice="Next track">Next track</button>
+            </div>
+            <button class="soft-btn" data-close="voiceModal">Close</button>
           </div>
-          <button class="btn-outline mt-12" data-close="voiceModal">Close</button>
         </div>
       </div>
     </div>

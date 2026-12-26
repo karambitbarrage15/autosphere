@@ -1,4 +1,4 @@
-/* AutoSphere Interactive HMI Controller — Real Web Audio + Reactive State Loop */
+/* AutoSphere Interactive HMI Controller — Hybrid Web Audio + Impeccable UI Bindings */
 
 const PROFILE_DEFAULTS = {
   DRIVER_A: { brand: 'studio_gold', metric: true, eq: 'REFERENCE', focusX: 0, focusY: 0.2, sdvc: 0.65, drvTemp: 22.0, passTemp: 22.0, sync: true, fan: 3, drvSeat: 0, passSeat: 0 },
@@ -14,6 +14,10 @@ const loadProfiles = () => {
   } catch {}
   return structuredClone(PROFILE_DEFAULTS);
 };
+
+const SVG_PLAY = '<path d="m7 4 13 8-13 8V4z" fill="currentColor" stroke="none"/>';
+const SVG_PAUSE = '<rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/>';
+const SVG_EXT = '<svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></svg>';
 
 const state = {
   profiles: loadProfiles(),
@@ -45,18 +49,18 @@ const state = {
   lastChimeCode: null,
   alertLog: [],
   history: [],
-  reverseDistanceCm: 140,
 };
 
 const profile = () => state.profiles[state.activeProfileId];
 const saveProfiles = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.profiles)); } catch {} };
 const $ = (id) => document.getElementById(id);
 
-/* ---------------- Hybrid Audio Engine (Real MP3 + Local Panning + Brand Chimes) ---------------- */
-let audioCtx = null, mediaEl = new Audio(), localSourceNode = null, localGainNode = null, localPannerNode = null;
-mediaEl.preload = 'metadata';
-let currentIsLocal = false;
-let currentLoadedSrc = null;
+/* ---------------- Hybrid Audio Engine (CORS Apple Previews + Local MP3s + Chimes) ---------------- */
+let audioCtx = null, localSourceNode = null, localGainNode = null, localPannerNode = null;
+const player = new Audio();
+player.crossOrigin = 'anonymous';
+player.preload = 'auto';
+let loadedSrc = null;
 
 function ensureAudioCtx() {
   if (!audioCtx) {
@@ -68,14 +72,9 @@ function ensureAudioCtx() {
   return true;
 }
 
-// Separate element for CORS-enabled streams (Apple previews ACAO:* + local blob:) so StereoPanner works!
-const localEl = new Audio();
-localEl.crossOrigin = 'anonymous';
-localEl.preload = 'auto';
-
-function connectLocalGraph() {
+function connectGraph() {
   if (!ensureAudioCtx() || localSourceNode) return;
-  localSourceNode = audioCtx.createMediaElementSource(localEl);
+  localSourceNode = audioCtx.createMediaElementSource(player);
   localGainNode = audioCtx.createGain();
   localPannerNode = audioCtx.createStereoPanner();
   localSourceNode.connect(localGainNode);
@@ -83,31 +82,17 @@ function connectLocalGraph() {
   localPannerNode.connect(audioCtx.destination);
 }
 
-function activePlayer() {
-  return currentIsLocal ? localEl : mediaEl;
-}
-
-function stopPlayback() {
-  mediaEl.pause();
-  localEl.pause();
-}
-
-function loadAndPlayCurrentTrack() {
+function loadAndPlay() {
   const trk = TRACKS[state.trackIdx];
-  const useWebAudio = Boolean(trk.isLocal || trk.corsAudio);
-  stopPlayback();
-  currentIsLocal = useWebAudio;
-  const el = activePlayer();
-  if (currentLoadedSrc !== trk.url) {
-    el.src = trk.url;
-    currentLoadedSrc = trk.url;
-    el.load();
+  if (!trk) return;
+  if (loadedSrc !== trk.url) {
+    player.src = trk.url;
+    loadedSrc = trk.url;
+    player.load();
   }
-  if (useWebAudio) {
-    connectLocalGraph();
-  }
+  connectGraph();
   updateAudioGain();
-  el.play().catch((err) => {
+  player.play().catch((err) => {
     state.playing = false;
     state.focusOwner = 'IDLE';
     console.warn('Audio play blocked:', err);
@@ -116,33 +101,23 @@ function loadAndPlayCurrentTrack() {
 }
 
 function updateAudioGain() {
+  if (!audioCtx || !localGainNode || !localPannerNode) return;
   const speed = currentVehicle().speed;
   const { boostDb } = computeSdvc(speed, profile().sdvc);
   const sdvcMult = Math.pow(10, boostDb / 20);
   const duckMult = state.duckDb < 0 ? Math.pow(10, state.duckDb / 20) : 1;
-  const targetVol = state.btConnected ? clamp(state.volume * sdvcMult * duckMult, 0.0, 1.0) : 0.0;
-
-  if (currentIsLocal && localGainNode && localPannerNode && audioCtx) {
-    localEl.volume = 1.0;
-    localGainNode.gain.setTargetAtTime(state.playing ? targetVol : 0.0, audioCtx.currentTime, 0.08);
-    localPannerNode.pan.setTargetAtTime(clamp(profile().focusX, -1, 1), audioCtx.currentTime, 0.08);
-  } else {
-    mediaEl.volume = state.playing ? targetVol : 0.0;
-  }
+  const target = (state.playing && state.btConnected) ? clamp(state.volume * sdvcMult * duckMult, 0.0, 1.0) : 0.0;
+  localGainNode.gain.setTargetAtTime(target, audioCtx.currentTime, 0.08);
+  localPannerNode.pan.setTargetAtTime(clamp(profile().focusX, -1, 1), audioCtx.currentTime, 0.08);
 }
 
-[mediaEl, localEl].forEach((el) => {
-  el.addEventListener('timeupdate', () => {
-    if (el === activePlayer()) state.trackPosSec = el.currentTime || 0;
-  });
-  el.addEventListener('ended', () => {
-    if (el !== activePlayer()) return;
-    state.trackIdx = (state.trackIdx + 1) % TRACKS.length;
-    state.trackPosSec = 0;
-    currentLoadedSrc = null;
-    if (state.playing) loadAndPlayCurrentTrack();
-    render();
-  });
+player.addEventListener('timeupdate', () => { state.trackPosSec = player.currentTime || 0; });
+player.addEventListener('ended', () => {
+  state.trackIdx = (state.trackIdx + 1) % TRACKS.length;
+  state.trackPosSec = 0;
+  loadedSrc = null;
+  if (state.playing) loadAndPlay();
+  render();
 });
 
 function playBrandChime(brandKey = profile().brand, duckSource = 'SAFETY_CHIME', duckDb = -14) {
@@ -179,6 +154,7 @@ function playBrandChime(brandKey = profile().brand, duckSource = 'SAFETY_CHIME',
 const fmtSpeed = (kmh) => profile().metric ? `${Math.round(kmh)} km/h` : `${Math.round(kmh * 0.621371)} mph`;
 const fmtDist = (km) => profile().metric ? `${km} km` : `${Math.round(km * 0.621371)} mi`;
 const fmtTemp = (c) => profile().metric ? `${c.toFixed(1)}°C` : `${Math.round(c * 9 / 5 + 32)}°F`;
+const fmtTempShort = (c) => profile().metric ? `${Math.round(c)}°` : `${Math.round(c * 9 / 5 + 32)}°`;
 const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 function currentVehicle() {
@@ -196,7 +172,6 @@ function currentVehicle() {
   };
 }
 
-/* ---------------- Simulation Loop (2 Hz) ---------------- */
 function stepSimulation() {
   state.tick += 1;
   const v = currentVehicle();
@@ -218,49 +193,53 @@ function stepSimulation() {
   } else if (!top) {
     state.lastChimeCode = null;
   }
-
   if (state.tick % 2 === 0) {
     state.history.push({ speed: v.speed, motor: v.motor });
     if (state.history.length > 36) state.history.shift();
   }
-  if (state.playing) {
-    state.trackPosSec = activePlayer().currentTime || state.trackPosSec;
-  }
+  if (state.playing) state.trackPosSec = player.currentTime || state.trackPosSec;
   updateAudioGain();
   render();
 }
 
 /* ---------------- Render ---------------- */
+function setArt(imgEl, src) {
+  if (src && imgEl.getAttribute('src') !== src) imgEl.setAttribute('src', src);
+  imgEl.style.opacity = src ? '1' : '0';
+}
+
 function render() {
   const p = profile();
   const v = currentVehicle();
-  const trk = TRACKS[state.trackIdx];
+  const trk = TRACKS[state.trackIdx] || TRACKS[0];
   const isValet = state.activeProfileId === 'VALET';
   const movingLock = state.lockoutEnabled && v.speed > 0.5 && v.gear !== 'PARK';
   const eqLocked = movingLock || isValet;
   const sdvc = computeSdvc(v.speed, p.sdvc);
   const gains = calculateSpeakerGains(p.focusX, p.focusY, p.eq);
 
-  // Brand & i18n
   document.documentElement.setAttribute('data-brand', p.brand);
   const dict = I18N[state.locale] || I18N.en;
   document.querySelectorAll('[data-i18n]').forEach((el) => {
-    const key = el.getAttribute('data-i18n');
-    if (dict[key]) el.textContent = dict[key];
+    const k = el.getAttribute('data-i18n');
+    if (dict[k]) el.textContent = dict[k];
   });
 
-  // Top bar
+  // Top bar + clock
   const now = new Date();
+  $('tvBrandBadge').textContent = BRANDS[p.brand].label.toUpperCase();
   $('tvClock').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
   $('tvDate').textContent = now.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
-  $('tvOutsideTemp').textContent = fmtTemp(v.outside);
+  $('tvOutsideTemp').textContent = fmtTempShort(v.outside);
   $('chipScenario').textContent = SCENARIOS[state.scenario].label;
-  $('chipBluetooth').textContent = state.btConnected ? 'BT Audio On' : 'BT Off';
-  $('chipProfile').textContent = state.activeProfileId === 'DRIVER_A' ? 'Driver A' : state.activeProfileId === 'DRIVER_B' ? 'Driver B' : 'Valet Mode';
-  $('btnAlertBadge').textContent = state.activeAlerts.length ? `⚠ ${state.activeAlerts.length}` : '✓';
-  $('btnAlertBadge').className = state.activeAlerts.length ? 'pill pill-warn' : 'pill pill-ok';
+  $('btLabel').textContent = state.btConnected ? 'BT' : 'OFF';
+  $('chipBluetooth').style.color = state.btConnected ? 'var(--accent)' : 'var(--muted)';
+  $('profileInitial').textContent = state.activeProfileId === 'DRIVER_A' ? 'A' : state.activeProfileId === 'DRIVER_B' ? 'B' : 'V';
+  $('profileNameText').textContent = state.activeProfileId === 'DRIVER_A' ? 'Driver A' : state.activeProfileId === 'DRIVER_B' ? 'Driver B' : 'Valet';
+  $('alertCountText').textContent = state.activeAlerts.length ? `${state.activeAlerts.length}` : 'OK';
+  $('btnAlertBadge').className = state.activeAlerts.length ? 'icon-chip warn' : 'icon-chip ok';
 
-  // Alert / lockout banner
+  // Alert / lockout strip
   const banner = $('alertBanner');
   if (state.activeAlerts.length) {
     const top = state.activeAlerts[0];
@@ -268,84 +247,91 @@ function render() {
     $('alertBannerText').textContent = `${top.severity} · ${top.msg}`;
   } else if (movingLock) {
     banner.className = 'alert-banner info';
-    $('alertBannerText').textContent = 'Drive Lockout Active · Complex controls disabled while moving';
+    $('alertBannerText').textContent = 'Drive Lockout Active · Complex edits paused while moving';
   } else if (isValet) {
     banner.className = 'alert-banner info';
-    $('alertBannerText').textContent = 'Valet Mode Active · 60 km/h speed alert · Brand/EQ locked';
+    $('alertBannerText').textContent = 'Valet Mode Active · 60 km/h speed limit alert · Brand & EQ locked';
   } else {
     banner.className = 'alert-banner hidden';
   }
 
-  // Dashboard
+  // Dashboard Pillar 1: Driving Telemetry
   const maxSpd = p.metric ? 180 : 115;
   const dispSpd = p.metric ? v.speed : v.speed * 0.621371;
+  $('speedLimitBadge').textContent = isValet ? '60' : (p.metric ? '100' : '65');
+  $('dashRangeTop').textContent = `${fmtDist(v.rangeKm)} est. range`;
   $('gaugeSpeed').textContent = Math.round(dispSpd);
   $('gaugeUnit').textContent = p.metric ? 'km/h' : 'mph';
   $('gaugeGear').textContent = v.gear[0];
-  $('gaugeArc').style.strokeDashoffset = 440 - 440 * Math.min(1, dispSpd / maxSpd);
-  $('dashAlertStatus').textContent = state.activeAlerts.length ? `${state.activeAlerts.length} Active Warning(s)` : 'All Systems Normal';
-  $('dashAlertStatus').className = state.activeAlerts.length ? 'status-warn' : 'status-ok';
+  $('gaugeArc').style.strokeDashoffset = 400 - 400 * Math.min(1, dispSpd / maxSpd);
   $('dashBatteryPct').textContent = `${v.soc}%`;
   $('dashBatteryBar').style.width = `${v.soc}%`;
-  $('dashRange').textContent = fmtDist(v.rangeKm);
   $('dashMotorTemp').textContent = fmtTemp(v.motor);
   const minPsi = Math.min(...v.tires);
-  $('dashTpms').textContent = `Min ${minPsi.toFixed(1)} PSI`;
-  $('dashTpms').className = minPsi < 28 ? 'mono caution-text' : 'mono ok-text';
-  $('dashBrandTitle').textContent = BRANDS[p.brand].label;
-  $('dashSdvcMeta').textContent = `SDVC +${sdvc.boostDb.toFixed(1)} dB · Cabin ${sdvc.noiseDba} dBA`;
+  $('dashTpms').textContent = `${minPsi.toFixed(1)} PSI`;
+  $('dashTpms').style.color = minPsi < 28 ? 'var(--caution)' : 'var(--muted)';
+  $('dashAlertStatus').textContent = state.activeAlerts.length ? `${state.activeAlerts.length} Alert` : 'Normal';
+  $('dashAlertStatus').className = state.activeAlerts.length ? 'status-warn' : 'status-ok';
+
+  // Dashboard Pillar 2: Hero Media
+  const dur = Number.isFinite(player.duration) && player.duration > 0 ? player.duration : 0;
+  const pct = dur > 0 ? (state.trackPosSec / dur) * 100 : 0;
+  setArt($('dashArtImg'), trk.artwork);
+  setArt($('dashArtBg'), trk.artwork);
+  setArt($('mediaArtImg'), trk.artwork);
+  setArt($('mediaBleedBg'), trk.artwork);
+  setArt($('dockThumb'), trk.artwork);
   $('dashTrackTitle').textContent = trk.title;
   $('dashTrackArtist').textContent = trk.artist;
-  $('btnDashPlay').textContent = state.playing ? 'Pause' : 'Play';
-  $('dashDriverTemp').textContent = fmtTemp(p.drvTemp);
-  $('dashClimateMeta').textContent = `${state.ac ? 'A/C ON' : 'A/C OFF'} · ${state.auto ? 'AUTO' : 'MAN'} · Fan ${p.fan}`;
+  $('dashProgFill').style.width = `${pct}%`;
+
+  const icon = state.playing ? SVG_PAUSE : SVG_PLAY;
+  $('dashPlayIcon').innerHTML = icon;
+  $('mediaPlayIcon').innerHTML = icon;
+  $('dockPlayIcon').innerHTML = icon;
+
+  // Dashboard Pillar 3: Environment & Acoustic
+  $('dashBrandTitle').textContent = BRANDS[p.brand].label;
+  $('dashOutsideTemp').textContent = fmtTempShort(v.outside);
+  $('dashCabinVal').textContent = fmtTemp(p.drvTemp);
+  $('dashSdvcMeta').textContent = `+${sdvc.boostDb.toFixed(1)} dB`;
+  $('dashNoiseMeta').textContent = `${sdvc.noiseDba} dBA`;
+  $('dashFocusMeta').textContent = state.duckDb < 0 ? `Ducked ${state.duckDb} dB` : state.focusOwner.replace(/_/g, ' ');
 
   // Bottom dock
-  $('dockDriverTemp').textContent = fmtTemp(p.drvTemp);
+  $('dockDriverTemp').textContent = fmtTemp(p.drvTemp).replace('C', '').replace('F', '');
   $('dockTitle').textContent = trk.title;
   $('dockSub').textContent = state.duckDb < 0 ? `Ducked ${state.duckDb} dB · ${state.focusOwner}` : trk.artist;
-  $('btnDockPlay').textContent = state.playing ? 'II' : '▶';
 
-  // Media
-  $('mediaRoute').textContent = state.btConnected ? 'Pixel 9 Pro (BT Audio) · LDAC Sim' : 'Bluetooth Disconnected';
-  $('mediaArtLabel').textContent = trk.tag;
-  const artImg = $('mediaArtImg');
-  if (trk.artwork) {
-    artImg.src = trk.artwork;
-    artImg.classList.remove('hidden');
-    $('mediaArtRing').classList.add('hidden');
-    $('mediaArtLabel').classList.add('hidden');
-  } else {
-    artImg.classList.add('hidden');
-    $('mediaArtRing').classList.remove('hidden');
-    $('mediaArtLabel').classList.remove('hidden');
-  }
+  // Media screen
+  $('mediaRoute').textContent = state.btConnected ? 'Pixel 9 Pro · BT Audio · LDAC Sim' : 'Bluetooth Disconnected';
   $('mediaTitle').textContent = trk.title;
   $('mediaArtist').textContent = trk.artist;
   $('mediaFocusPill').textContent = state.duckDb < 0
-    ? `Focus: ${state.focusOwner} (Ducked ${state.duckDb} dB)`
+    ? `Focus: ${state.focusOwner} (${state.duckDb} dB)`
     : `Focus: ${state.focusOwner} · SDVC +${sdvc.boostDb.toFixed(1)} dB`;
-  // Duration & position synced to real preview/local audio metadata
-  const dur = Number.isFinite(activePlayer().duration) && activePlayer().duration > 0 ? activePlayer().duration : 0;
   $('mediaPos').textContent = fmtTime(state.trackPosSec);
   $('mediaDur').textContent = dur > 0 ? fmtTime(dur) : '0:30';
-  $('seekProgress').value = dur > 0 ? Math.round((state.trackPosSec / dur) * 100) : 0;
-  $('btnMediaPlay').textContent = state.playing ? 'Pause' : 'Play';
+  $('seekProgress').value = Math.round(pct);
   $('queueLockNote').classList.toggle('hidden', !movingLock);
   $('queueHeader').textContent = `Queue (${TRACKS.length})`;
+
   const q = state.queueFilter.trim().toLowerCase();
-  const visibleTracks = TRACKS.map((t, i) => ({ t, i })).filter(({ t }) =>
-    !q || t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q) || t.genre.toLowerCase().includes(q)
+  const visible = TRACKS.map((t, i) => ({ t, i })).filter(({ t }) =>
+    !q || t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q) || (t.genre || '').toLowerCase().includes(q)
   );
-  $('trackQueue').innerHTML = visibleTracks.map(({ t, i }) => `
+  $('trackQueue').innerHTML = visible.map(({ t, i }) => `
     <li class="${i === state.trackIdx ? 'active' : ''}" data-trk="${i}" style="${movingLock ? 'opacity:0.45;pointer-events:none' : ''}">
       <div class="queue-row-left">
-        ${t.artwork ? `<img class="queue-thumb" src="${t.artwork}" alt="" loading="lazy" />` : ''}
-        <div class="truncate"><strong>${i === state.trackIdx ? '▶ ' : ''}${t.title}</strong><div class="muted small truncate">${t.artist}</div></div>
+        ${t.artwork ? `<img class="queue-thumb" src="${t.artwork}" alt="" loading="lazy" />` : `<div class="queue-thumb"></div>`}
+        <div class="truncate">
+          <div class="queue-title truncate">${t.title}</div>
+          <div class="queue-sub truncate">${t.artist}</div>
+        </div>
       </div>
       <div class="queue-row-actions">
-        <span class="mono muted small">${t.isLocal ? 'LOC' : '0:30'}</span>
-        ${t.storeUrl ? `<a class="ext-link" href="${t.storeUrl}" target="_blank" rel="noopener" title="Full track on Apple Music" onclick="event.stopPropagation()">↗</a>` : ''}
+        <span class="small muted tabular">${t.isLocal ? 'LOC' : '0:30'}</span>
+        ${t.storeUrl ? `<a class="ext-link" href="${t.storeUrl}" target="_blank" rel="noopener" title="Open full track">${SVG_EXT}</a>` : ''}
       </div>
     </li>`).join('');
 
@@ -364,10 +350,10 @@ function render() {
     ['RL', gains.rl], ['RR', gains.rr], ['BAL', gains.balance],
   ].map(([k, val]) => `<div class="gain-cell"><div class="muted">${k}</div><strong>${k === 'BAL' ? val.toFixed(2) : `${val >= 0 ? '+' : ''}${val.toFixed(1)} dB`}</strong></div>`).join('');
   $('eqBars').innerHTML = EQ_PRESETS[p.eq].gains.map((g) => `<div class="eq-bar"><span style="height:${Math.round(((g + 6) / 12) * 100)}%"></span></div>`).join('');
-  $('eqPresetRow').innerHTML = Object.entries(EQ_PRESETS).map(([k, info]) => `<button class="btn-chip ${p.eq === k ? 'active' : ''}" data-eq="${k}" ${eqLocked ? 'disabled' : ''}>${info.label}</button>`).join('');
+  $('eqPresetRow').innerHTML = Object.entries(EQ_PRESETS).map(([k, info]) => `<button class="seg-btn ${p.eq === k ? 'active' : ''}" data-eq="${k}" ${eqLocked ? 'disabled' : ''}>${info.label}</button>`).join('');
   $('seekSdvc').value = Math.round(p.sdvc * 100);
   $('seekSdvc').disabled = eqLocked;
-  $('sdvcReadout').textContent = `Boost: +${sdvc.boostDb.toFixed(1)} dB · Cabin Noise Est. ${sdvc.noiseDba} dBA`;
+  $('sdvcReadout').textContent = `+${sdvc.boostDb.toFixed(1)} dB · ${sdvc.noiseDba} dBA`;
 
   // Vehicle
   $('vehSummary').textContent = `${fmtSpeed(v.speed)} · SOC ${v.soc}% · SOH 96% · ${fmtDist(v.rangeKm)} · ${fmtTemp(v.motor)}`;
@@ -380,20 +366,20 @@ function render() {
   $('lblSpeed').textContent = fmtSpeed(v.speed);
   $('lblFlPsi').textContent = `${v.tires[0].toFixed(1)} PSI`;
   $('lblMotorC').textContent = fmtTemp(v.motor);
-  $('btnDoorFl').textContent = `FL Door: ${v.doorFlOpen ? 'OPEN' : 'CLOSED'}`;
+  $('btnDoorFl').textContent = `FL Door: ${v.doorFlOpen ? 'Open' : 'Closed'}`;
   $('btnDoorFl').disabled = movingLock;
   drawSparkline();
 
   const frames = encodeCanFrames(v, p.drvTemp);
   $('canList').innerHTML = frames.map((f) => `<div class="can-row"><span class="accent-text">${f.id}</span><span>${f.name} · <span class="muted">[${f.hex}]</span></span><strong>${f.val}</strong></div>`).join('');
   $('alertLogList').innerHTML = state.alertLog.length
-    ? state.alertLog.map((a) => `<li class="${a.severity === 'CRITICAL' ? 'critical' : ''}"><div><strong>${a.severity} · ${a.code}</strong><div class="muted small">Measured ${a.value.toFixed(1)} (Thresh ${a.threshold})</div></div><button class="btn-chip" data-ack="${a.id}" ${a.ack ? 'disabled' : ''}>${a.ack ? '✓' : 'Ack'}</button></li>`).join('')
-    : '<li class="muted">No simulated alerts logged yet. Try switching scenario to Highway Alert!</li>';
+    ? state.alertLog.map((a) => `<li class="${a.severity === 'CRITICAL' ? 'critical' : ''}"><div><strong>${a.severity} · ${a.code}</strong><div class="muted small">Measured ${a.value.toFixed(1)} (Threshold ${a.threshold})</div></div><button class="soft-btn" data-ack="${a.id}" ${a.ack ? 'disabled' : ''}>${a.ack ? 'Acked' : 'Ack'}</button></li>`).join('')
+    : '<li class="muted">No alerts recorded yet. Switch scenario to Highway Alert to trigger a live warning.</li>';
 
   // Climate
   $('climDriverTemp').textContent = fmtTemp(p.drvTemp);
   $('climPassTemp').textContent = fmtTemp(p.passTemp);
-  $('climFanLabel').textContent = `Fan Speed: ${p.fan} / 7`;
+  $('climFanLabel').textContent = `Fan Speed · ${p.fan} / 7`;
   $('seekFan').value = p.fan;
   $('btnSync').classList.toggle('active', p.sync);
   $('btnAc').classList.toggle('active', state.ac);
@@ -427,20 +413,20 @@ function drawSparkline() {
   const ctx = c.getContext('2d');
   const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
   ctx.clearRect(0, 0, c.width, c.height);
-  ctx.strokeStyle = '#252f42';
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
   ctx.beginPath(); ctx.moveTo(0, c.height / 2); ctx.lineTo(c.width, c.height / 2); ctx.stroke();
   if (state.history.length < 2) return;
   const plot = (vals, min, max, color) => {
-    ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.beginPath();
-    vals.forEach((v, i) => {
+    ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.beginPath();
+    vals.forEach((val, i) => {
       const x = (i / (vals.length - 1)) * c.width;
-      const y = c.height - 8 - clamp((v - min) / (max - min), 0, 1) * (c.height - 16);
+      const y = c.height - 8 - clamp((val - min) / (max - min), 0, 1) * (c.height - 16);
       if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     });
     ctx.stroke();
   };
   plot(state.history.map((h) => h.speed), 0, 160, accent);
-  plot(state.history.map((h) => h.motor), 30, 125, '#f59e0b');
+  plot(state.history.map((h) => h.motor), 30, 125, '#e8a23a');
 }
 
 function drawParkArc(cm) {
@@ -448,19 +434,19 @@ function drawParkArc(cm) {
   const ctx = c.getContext('2d');
   ctx.clearRect(0, 0, c.width, c.height);
   const cx = c.width / 2, topY = 48;
-  ctx.fillStyle = '#1a2130';
+  ctx.fillStyle = '#1a1e26';
   ctx.beginPath(); ctx.roundRect(cx - 58, topY - 26, 116, 40, 14); ctx.fill();
   [150, 105, 65].forEach((thresh, idx) => {
     const r = 135 - idx * 34;
-    ctx.strokeStyle = cm > thresh ? '#222b3b' : idx === 2 ? '#ef4444' : idx === 1 ? '#f59e0b' : '#34d399';
-    ctx.lineWidth = 12; ctx.lineCap = 'round';
+    ctx.strokeStyle = cm > thresh ? 'rgba(255,255,255,0.12)' : idx === 2 ? '#e55353' : idx === 1 ? '#e8a23a' : '#3cc894';
+    ctx.lineWidth = 10; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.arc(cx, topY, r, 0.22 * Math.PI, 0.78 * Math.PI); ctx.stroke();
   });
-  ctx.fillStyle = '#f2f5fa'; ctx.font = '700 28px "Space Grotesk", sans-serif'; ctx.textAlign = 'center';
+  ctx.fillStyle = '#f3f5f8'; ctx.font = '600 28px "Space Grotesk", sans-serif'; ctx.textAlign = 'center';
   ctx.fillText(`${cm} cm`, cx, c.height - 18);
 }
 
-/* ---------------- Controls ---------------- */
+/* ---------------- Events ---------------- */
 function setScreen(name) {
   document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('active', s.id === `screen-${name}`));
   document.querySelectorAll('.rail-btn').forEach((b) => b.classList.toggle('active', b.dataset.screen === name));
@@ -468,8 +454,8 @@ function setScreen(name) {
 
 function togglePlay() {
   state.playing = !state.playing;
-  if (state.playing) { state.focusOwner = 'MEDIA_PLAYBACK'; loadAndPlayCurrentTrack(); }
-  else { state.focusOwner = 'IDLE'; stopPlayback(); }
+  if (state.playing) { state.focusOwner = 'MEDIA_PLAYBACK'; loadAndPlay(); }
+  else { state.focusOwner = 'IDLE'; player.pause(); }
   updateAudioGain();
   render();
 }
@@ -482,22 +468,18 @@ function adjustDriverTemp(delta) {
 }
 
 function wireEvents() {
-  // Showcase form factor switcher
   document.querySelectorAll('.form-switcher button').forEach((b) => {
     b.onclick = () => {
       document.documentElement.setAttribute('data-form', b.dataset.form);
       document.querySelectorAll('.form-switcher button').forEach((x) => x.classList.toggle('active', x === b));
     };
   });
-
-  // Nav rail + dashboard shortcuts
   document.querySelectorAll('.rail-btn').forEach((b) => b.onclick = () => setScreen(b.dataset.screen));
   document.querySelectorAll('[data-jump]').forEach((el) => el.onclick = (e) => {
     if (e.target.closest('button')) return;
     setScreen(el.dataset.jump);
   });
 
-  // Top bar
   $('chipScenario').onclick = () => {
     const keys = Object.keys(SCENARIOS);
     state.scenario = keys[(keys.indexOf(state.scenario) + 1) % keys.length];
@@ -510,26 +492,26 @@ function wireEvents() {
   $('btnAlertBadge').onclick = () => setScreen('vehicle');
   document.querySelectorAll('[data-close]').forEach((b) => b.onclick = () => $(b.dataset.close).classList.add('hidden'));
 
-  // Media
-  [$('btnDashPlay'), $('btnMediaPlay'), $('btnDockPlay')].forEach((b) => b.onclick = togglePlay);
   const nextTrk = () => {
     state.trackIdx = (state.trackIdx + 1) % TRACKS.length;
-    state.trackPosSec = 0; currentLoadedSrc = null;
-    if (state.playing) loadAndPlayCurrentTrack();
+    state.trackPosSec = 0; loadedSrc = null;
+    if (state.playing) loadAndPlay();
     render();
   };
-  [$('btnDashNext'), $('btnMediaNext'), $('btnDockNext')].forEach((b) => b.onclick = nextTrk);
-  $('btnMediaPrev').onclick = () => {
+  const prevTrk = () => {
     state.trackIdx = (state.trackIdx - 1 + TRACKS.length) % TRACKS.length;
-    state.trackPosSec = 0; currentLoadedSrc = null;
-    if (state.playing) loadAndPlayCurrentTrack();
+    state.trackPosSec = 0; loadedSrc = null;
+    if (state.playing) loadAndPlay();
     render();
   };
+
+  [$('btnDashPlay'), $('btnMediaPlay'), $('btnDockPlay')].forEach((b) => b.onclick = togglePlay);
+  [$('btnDashNext'), $('btnMediaNext'), $('btnDockNext')].forEach((b) => b.onclick = nextTrk);
+  [$('btnDashPrev'), $('btnMediaPrev')].forEach((b) => b.onclick = prevTrk);
   $('seekProgress').oninput = (e) => {
-    const el = activePlayer();
-    if (Number.isFinite(el.duration) && el.duration > 0) {
-      el.currentTime = (e.target.value / 100) * el.duration;
-      state.trackPosSec = el.currentTime;
+    if (Number.isFinite(player.duration) && player.duration > 0) {
+      player.currentTime = (e.target.value / 100) * player.duration;
+      state.trackPosSec = player.currentTime;
     }
     render();
   };
@@ -539,36 +521,29 @@ function wireEvents() {
     if (e.target.closest('a.ext-link')) return;
     const li = e.target.closest('li[data-trk]');
     if (!li) return;
-    state.trackIdx = Number(li.dataset.trk); state.trackPosSec = 0; currentLoadedSrc = null;
-    state.playing = true; state.focusOwner = 'MEDIA_PLAYBACK'; loadAndPlayCurrentTrack(); render();
+    state.trackIdx = Number(li.dataset.trk); state.trackPosSec = 0; loadedSrc = null;
+    state.playing = true; state.focusOwner = 'MEDIA_PLAYBACK'; loadAndPlay(); render();
   };
   $('localAudioInput').onchange = (e) => {
     const files = Array.from(e.target.files || []);
     if (!files.length) return;
-    const firstNewIdx = TRACKS.length;
-    files.forEach((file, i) => {
-      TRACKS.push({
-        id: `local_${Date.now()}_${i}`,
-        title: file.name.replace(/\.[^.]+$/, ''),
-        artist: 'Local Audio (Stereo Pan Enabled)',
-        genre: 'User File',
-        tag: 'LOC',
-        url: URL.createObjectURL(file),
-        isLocal: true,
-      });
-    });
-    state.trackIdx = firstNewIdx;
-    state.trackPosSec = 0;
-    currentLoadedSrc = null;
-    state.playing = true;
-    state.focusOwner = 'MEDIA_PLAYBACK';
-    loadAndPlayCurrentTrack();
-    render();
+    const startIdx = TRACKS.length;
+    files.forEach((file, i) => TRACKS.push({
+      id: `local_${Date.now()}_${i}`,
+      title: file.name.replace(/\.[^.]+$/, ''),
+      artist: 'Local Audio File',
+      genre: 'Local',
+      tag: 'LOC',
+      url: URL.createObjectURL(file),
+      isLocal: true,
+      corsAudio: true,
+    }));
+    state.trackIdx = startIdx; state.trackPosSec = 0; loadedSrc = null;
+    state.playing = true; state.focusOwner = 'MEDIA_PLAYBACK'; loadAndPlay(); render();
   };
 
-  // Climate & Dock
-  [$('btnDashTempMinus'), $('btnDockTempMinus'), $('btnClimDrvMinus')].forEach((b) => b.onclick = () => adjustDriverTemp(-0.5));
-  [$('btnDashTempPlus'), $('btnDockTempPlus'), $('btnClimDrvPlus')].forEach((b) => b.onclick = () => adjustDriverTemp(0.5));
+  [$('btnDockTempMinus'), $('btnClimDrvMinus')].forEach((b) => b.onclick = () => adjustDriverTemp(-0.5));
+  [$('btnDockTempPlus'), $('btnClimDrvPlus')].forEach((b) => b.onclick = () => adjustDriverTemp(0.5));
   $('btnClimPassMinus').onclick = () => { profile().passTemp = clamp(profile().passTemp - 0.5, 16, 30); profile().sync = false; saveProfiles(); render(); };
   $('btnClimPassPlus').onclick = () => { profile().passTemp = clamp(profile().passTemp + 0.5, 16, 30); profile().sync = false; saveProfiles(); render(); };
   $('seekFan').oninput = (e) => { profile().fan = Number(e.target.value); state.auto = false; saveProfiles(); render(); };
@@ -581,14 +556,13 @@ function wireEvents() {
   $('btnSeatDrv').onclick = () => { profile().drvSeat = (profile().drvSeat + 1) % 4; saveProfiles(); render(); };
   $('btnSeatPass').onclick = () => { profile().passSeat = (profile().passSeat + 1) % 4; saveProfiles(); render(); };
 
-  // Sound Stage drag puck
   const pad = $('cabinPad');
   let dragging = false;
   const movePuck = (ev) => {
     if (pad.classList.contains('locked')) return;
-    const rect = pad.getBoundingClientRect();
-    profile().focusX = clamp(((ev.clientX - rect.left) / rect.width - 0.5) / 0.36, -1, 1);
-    profile().focusY = clamp((0.5 - (ev.clientY - rect.top) / rect.height) / 0.36, -1, 1);
+    const r = pad.getBoundingClientRect();
+    profile().focusX = clamp(((ev.clientX - r.left) / r.width - 0.5) / 0.36, -1, 1);
+    profile().focusY = clamp((0.5 - (ev.clientY - r.top) / r.height) / 0.36, -1, 1);
     saveProfiles(); updateAudioGain(); render();
   };
   pad.addEventListener('pointerdown', (e) => { dragging = true; pad.setPointerCapture(e.pointerId); movePuck(e); });
@@ -609,7 +583,6 @@ function wireEvents() {
   $('seekSdvc').oninput = (e) => { profile().sdvc = e.target.value / 100; saveProfiles(); updateAudioGain(); render(); };
   $('btnPreviewChime').onclick = () => playBrandChime(profile().brand, 'SAFETY_CHIME', -14);
 
-  // Vehicle Controls
   document.querySelectorAll('#gearRow button').forEach((b) => b.onclick = () => {
     state.gearOverride = b.dataset.gear;
     if (b.dataset.gear === 'PARK') state.speedOverride = 0;
@@ -623,8 +596,9 @@ function wireEvents() {
   $('btnDoorFl').onclick = () => { state.doorFlOpen = !state.doorFlOpen; render(); };
   $('btnToggleCan').onclick = () => $('canPanel').classList.toggle('hidden');
   $('btnReplayTrace').onclick = () => {
-    const seq = [0, 28, 56, 88, 112, 74, 32, 0];
-    seq.forEach((spd, idx) => setTimeout(() => { state.gearOverride = spd === 0 ? 'PARK' : 'DRIVE'; state.speedOverride = spd; render(); }, idx * 380));
+    [0, 28, 56, 88, 112, 74, 32, 0].forEach((spd, idx) =>
+      setTimeout(() => { state.gearOverride = spd === 0 ? 'PARK' : 'DRIVE'; state.speedOverride = spd; render(); }, idx * 380)
+    );
   };
   $('alertLogList').onclick = (e) => {
     const b = e.target.closest('[data-ack]');
@@ -635,13 +609,11 @@ function wireEvents() {
   $('btnExportCsv').onclick = () => {
     const header = 'id,code,severity,message,measured_value,threshold_value,triggered_at_iso,acknowledged\n';
     const body = state.alertLog.map((a) => `${a.id},${a.code},${a.severity},"${a.msg}",${a.value},${a.threshold},${a.ts},${a.ack}`).join('\n');
-    const blob = new Blob([header + body], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
+    const url = URL.createObjectURL(new Blob([header + body], { type: 'text/csv;charset=utf-8;' }));
     const a = document.createElement('a'); a.href = url; a.download = 'autosphere_alerts.csv'; a.click();
     URL.revokeObjectURL(url);
   };
 
-  // Studio & Settings
   document.querySelectorAll('.brand-card').forEach((c) => c.onclick = () => {
     if (c.disabled) return;
     profile().brand = c.dataset.brand;
@@ -654,7 +626,6 @@ function wireEvents() {
   $('btnLangDe').onclick = () => { state.locale = 'de'; render(); };
   $('chkLockout').onchange = (e) => { state.lockoutEnabled = e.target.checked; render(); };
 
-  // Profiles & Voice
   document.querySelectorAll('[data-profile]').forEach((b) => b.onclick = () => {
     state.activeProfileId = b.dataset.profile;
     $('profileModal').classList.add('hidden');

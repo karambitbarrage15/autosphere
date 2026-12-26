@@ -51,63 +51,104 @@ const profile = () => state.profiles[state.activeProfileId];
 const saveProfiles = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.profiles)); } catch {} };
 const $ = (id) => document.getElementById(id);
 
-/* ---------------- Web Audio Engine ---------------- */
-let audioCtx = null, masterGain = null, panner = null, padOscs = [];
-function ensureAudio() {
+/* ---------------- Hybrid Audio Engine (Real MP3 + Local Panning + Brand Chimes) ---------------- */
+let audioCtx = null, mediaEl = new Audio(), localSourceNode = null, localGainNode = null, localPannerNode = null;
+mediaEl.preload = 'metadata';
+let currentIsLocal = false;
+let currentLoadedSrc = null;
+
+function ensureAudioCtx() {
   if (!audioCtx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
     audioCtx = new AC();
-    masterGain = audioCtx.createGain();
-    panner = audioCtx.createStereoPanner();
-    masterGain.gain.value = 0.0001;
-    masterGain.connect(panner);
-    panner.connect(audioCtx.destination);
   }
   if (audioCtx.state === 'suspended') audioCtx.resume();
   return true;
 }
 
-function stopPad() {
-  padOscs.forEach((o) => { try { o.stop(); } catch {} });
-  padOscs = [];
+// Separate element for local blob: files so StereoPanner works with zero CORS muting
+const localEl = new Audio();
+localEl.preload = 'auto';
+
+function connectLocalGraph() {
+  if (!ensureAudioCtx() || localSourceNode) return;
+  localSourceNode = audioCtx.createMediaElementSource(localEl);
+  localGainNode = audioCtx.createGain();
+  localPannerNode = audioCtx.createStereoPanner();
+  localSourceNode.connect(localGainNode);
+  localGainNode.connect(localPannerNode);
+  localPannerNode.connect(audioCtx.destination);
 }
 
-function startPad() {
-  if (!ensureAudio()) return;
-  stopPad();
-  const track = TRACKS[state.trackIdx];
-  padOscs = track.freqs.map((f, i) => {
-    const osc = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    osc.type = i % 2 === 0 ? 'sine' : 'triangle';
-    osc.frequency.value = f;
-    g.gain.value = 0.045;
-    osc.connect(g);
-    g.connect(masterGain);
-    osc.start();
-    return osc;
-  });
+function activePlayer() {
+  return currentIsLocal ? localEl : mediaEl;
+}
+
+function stopPlayback() {
+  mediaEl.pause();
+  localEl.pause();
+}
+
+function loadAndPlayCurrentTrack() {
+  const trk = TRACKS[state.trackIdx];
+  const isLocal = Boolean(trk.isLocal);
+  stopPlayback();
+  currentIsLocal = isLocal;
+  const el = activePlayer();
+  if (currentLoadedSrc !== trk.url) {
+    el.src = trk.url;
+    currentLoadedSrc = trk.url;
+    el.load();
+  }
+  if (isLocal) {
+    connectLocalGraph();
+  }
   updateAudioGain();
+  el.play().catch((err) => {
+    state.playing = false;
+    state.focusOwner = 'IDLE';
+    console.warn('Audio play blocked:', err);
+    render();
+  });
 }
 
 function updateAudioGain() {
-  if (!audioCtx || !masterGain || !panner) return;
   const speed = currentVehicle().speed;
   const { boostDb } = computeSdvc(speed, profile().sdvc);
   const sdvcMult = Math.pow(10, boostDb / 20);
   const duckMult = state.duckDb < 0 ? Math.pow(10, state.duckDb / 20) : 1;
-  const target = (state.playing && state.btConnected) ? Math.min(0.45, state.volume * 0.25 * sdvcMult * duckMult) : 0.0001;
-  masterGain.gain.setTargetAtTime(target, audioCtx.currentTime, 0.12);
-  panner.pan.setTargetAtTime(clamp(profile().focusX, -1, 1), audioCtx.currentTime, 0.08);
+  const targetVol = state.btConnected ? clamp(state.volume * sdvcMult * duckMult, 0.0, 1.0) : 0.0;
+
+  if (currentIsLocal && localGainNode && localPannerNode && audioCtx) {
+    localEl.volume = 1.0;
+    localGainNode.gain.setTargetAtTime(state.playing ? targetVol : 0.0, audioCtx.currentTime, 0.08);
+    localPannerNode.pan.setTargetAtTime(clamp(profile().focusX, -1, 1), audioCtx.currentTime, 0.08);
+  } else {
+    mediaEl.volume = state.playing ? targetVol : 0.0;
+  }
 }
+
+[mediaEl, localEl].forEach((el) => {
+  el.addEventListener('timeupdate', () => {
+    if (el === activePlayer()) state.trackPosSec = el.currentTime || 0;
+  });
+  el.addEventListener('ended', () => {
+    if (el !== activePlayer()) return;
+    state.trackIdx = (state.trackIdx + 1) % TRACKS.length;
+    state.trackPosSec = 0;
+    currentLoadedSrc = null;
+    if (state.playing) loadAndPlayCurrentTrack();
+    render();
+  });
+});
 
 function playBrandChime(brandKey = profile().brand, duckSource = 'SAFETY_CHIME', duckDb = -14) {
   state.focusOwner = duckSource;
   state.duckDb = duckDb;
   updateAudioGain();
   render();
-  if (ensureAudio()) {
+  if (ensureAudioCtx()) {
     const b = BRANDS[brandKey] || BRANDS.studio_gold;
     const now = audioCtx.currentTime;
     b.ratios.forEach((r, idx) => {
@@ -181,7 +222,7 @@ function stepSimulation() {
     if (state.history.length > 36) state.history.shift();
   }
   if (state.playing) {
-    state.trackPosSec = (state.trackPosSec + 0.5) % 16;
+    state.trackPosSec = activePlayer().currentTime || state.trackPosSec;
   }
   updateAudioGain();
   render();
@@ -271,15 +312,17 @@ function render() {
   $('mediaFocusPill').textContent = state.duckDb < 0
     ? `Focus: ${state.focusOwner} (Ducked ${state.duckDb} dB)`
     : `Focus: ${state.focusOwner} · SDVC +${sdvc.boostDb.toFixed(1)} dB`;
+  // Duration & position synced to real MP3/local audio metadata
+  const dur = Number.isFinite(activePlayer().duration) && activePlayer().duration > 0 ? activePlayer().duration : 0;
   $('mediaPos').textContent = fmtTime(state.trackPosSec);
-  $('mediaDur').textContent = '0:16';
-  $('seekProgress').value = Math.round((state.trackPosSec / 16) * 100);
+  $('mediaDur').textContent = dur > 0 ? fmtTime(dur) : '--:--';
+  $('seekProgress').value = dur > 0 ? Math.round((state.trackPosSec / dur) * 100) : 0;
   $('btnMediaPlay').textContent = state.playing ? 'Pause' : 'Play';
   $('queueLockNote').classList.toggle('hidden', !movingLock);
   $('trackQueue').innerHTML = TRACKS.map((t, i) => `
     <li class="${i === state.trackIdx ? 'active' : ''}" data-trk="${i}" style="${movingLock ? 'opacity:0.45;pointer-events:none' : ''}">
       <div><strong>${i === state.trackIdx ? '▶ ' : ''}${t.title}</strong><div class="muted small">${t.artist} · ${t.genre}</div></div>
-      <span class="mono muted small">0:16</span>
+      <span class="mono muted small">${t.isLocal ? 'LOCAL' : 'MP3'}</span>
     </li>`).join('');
 
   // Sound Stage
@@ -401,8 +444,8 @@ function setScreen(name) {
 
 function togglePlay() {
   state.playing = !state.playing;
-  if (state.playing) { state.focusOwner = 'MEDIA_PLAYBACK'; startPad(); }
-  else { state.focusOwner = 'IDLE'; stopPad(); }
+  if (state.playing) { state.focusOwner = 'MEDIA_PLAYBACK'; loadAndPlayCurrentTrack(); }
+  else { state.focusOwner = 'IDLE'; stopPlayback(); }
   updateAudioGain();
   render();
 }
@@ -445,15 +488,56 @@ function wireEvents() {
 
   // Media
   [$('btnDashPlay'), $('btnMediaPlay'), $('btnDockPlay')].forEach((b) => b.onclick = togglePlay);
-  const nextTrk = () => { state.trackIdx = (state.trackIdx + 1) % TRACKS.length; state.trackPosSec = 0; if (state.playing) startPad(); render(); };
+  const nextTrk = () => {
+    state.trackIdx = (state.trackIdx + 1) % TRACKS.length;
+    state.trackPosSec = 0; currentLoadedSrc = null;
+    if (state.playing) loadAndPlayCurrentTrack();
+    render();
+  };
   [$('btnDashNext'), $('btnMediaNext'), $('btnDockNext')].forEach((b) => b.onclick = nextTrk);
-  $('btnMediaPrev').onclick = () => { state.trackIdx = (state.trackIdx - 1 + TRACKS.length) % TRACKS.length; state.trackPosSec = 0; if (state.playing) startPad(); render(); };
-  $('seekProgress').oninput = (e) => { state.trackPosSec = (e.target.value / 100) * 16; render(); };
+  $('btnMediaPrev').onclick = () => {
+    state.trackIdx = (state.trackIdx - 1 + TRACKS.length) % TRACKS.length;
+    state.trackPosSec = 0; currentLoadedSrc = null;
+    if (state.playing) loadAndPlayCurrentTrack();
+    render();
+  };
+  $('seekProgress').oninput = (e) => {
+    const el = activePlayer();
+    if (Number.isFinite(el.duration) && el.duration > 0) {
+      el.currentTime = (e.target.value / 100) * el.duration;
+      state.trackPosSec = el.currentTime;
+    }
+    render();
+  };
   $('seekVolume').oninput = (e) => { state.volume = e.target.value / 100; updateAudioGain(); };
   $('trackQueue').onclick = (e) => {
     const li = e.target.closest('li[data-trk]');
     if (!li) return;
-    state.trackIdx = Number(li.dataset.trk); state.trackPosSec = 0; state.playing = true; state.focusOwner = 'MEDIA_PLAYBACK'; startPad(); render();
+    state.trackIdx = Number(li.dataset.trk); state.trackPosSec = 0; currentLoadedSrc = null;
+    state.playing = true; state.focusOwner = 'MEDIA_PLAYBACK'; loadAndPlayCurrentTrack(); render();
+  };
+  $('localAudioInput').onchange = (e) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    const firstNewIdx = TRACKS.length;
+    files.forEach((file, i) => {
+      TRACKS.push({
+        id: `local_${Date.now()}_${i}`,
+        title: file.name.replace(/\.[^.]+$/, ''),
+        artist: 'Local Audio (Stereo Pan Enabled)',
+        genre: 'User File',
+        tag: 'LOC',
+        url: URL.createObjectURL(file),
+        isLocal: true,
+      });
+    });
+    state.trackIdx = firstNewIdx;
+    state.trackPosSec = 0;
+    currentLoadedSrc = null;
+    state.playing = true;
+    state.focusOwner = 'MEDIA_PLAYBACK';
+    loadAndPlayCurrentTrack();
+    render();
   };
 
   // Climate & Dock

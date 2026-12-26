@@ -170,9 +170,14 @@
               </div>
 
               <div class="card">
-                <h3 data-i18n="label_playlist">Queue</h3>
+                <div class="card-head">
+                  <h3 data-i18n="label_playlist">Queue</h3>
+                  <label class="btn-chip" for="localAudioInput" style="cursor:pointer;">+ Load MP3/WAV</label>
+                  <input id="localAudioInput" type="file" accept="audio/*" multiple class="hidden" />
+                </div>
                 <div id="queueLockNote" class="muted small hidden">Playlist selection locked while driving</div>
                 <ul id="trackQueue" class="queue-list"></ul>
+                <div class="muted small mt-12">Streaming demo music via SoundHelix (free test MP3s). Load your own audio files for local L/R stereo panning!</div>
               </div>
             </div>
           </section>

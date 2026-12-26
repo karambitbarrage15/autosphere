@@ -15,10 +15,10 @@ const BRANDS = {
 };
 
 const TRACKS = [
-  { id: 'trk_01', title: 'Midnight Autobahn', artist: 'AutoSphere Studio Ensemble', genre: 'Ambient Synth', tag: 'REF', freqs: [220, 261.63, 329.63, 392] },
-  { id: 'trk_02', title: 'Acoustic Cabin Study', artist: 'Brand Experience Lab', genre: 'Warm Lo-Fi', tag: 'ACU', freqs: [196, 246.94, 293.66, 369.99] },
-  { id: 'trk_03', title: 'Horizon Electric', artist: 'Nordic Pulse', genre: 'Electronic', tag: 'EV', freqs: [261.63, 311.13, 392, 466.16] },
-  { id: 'trk_04', title: 'Crimson Apex', artist: 'Dynamic Audio Works', genre: 'Deep Bass', tag: 'SPT', freqs: [146.83, 220, 261.63, 329.63] },
+  { id: 'trk_01', title: 'Midnight Autobahn', artist: 'SoundHelix · T. Schürger (Demo 1)', genre: 'Ambient Electronic', tag: 'SH1', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3', freqs: [220, 261.63, 329.63, 392] },
+  { id: 'trk_02', title: 'Acoustic Cabin Study', artist: 'SoundHelix · T. Schürger (Demo 2)', genre: 'Downtempo', tag: 'SH2', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3', freqs: [196, 246.94, 293.66, 369.99] },
+  { id: 'trk_03', title: 'Horizon Electric', artist: 'SoundHelix · T. Schürger (Demo 3)', genre: 'Synth Groove', tag: 'SH3', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3', freqs: [261.63, 311.13, 392, 466.16] },
+  { id: 'trk_04', title: 'Crimson Apex', artist: 'SoundHelix · T. Schürger (Demo 4)', genre: 'Driving Beat', tag: 'SH4', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3', freqs: [146.83, 220, 261.63, 329.63] },
 ];
 
 const SCENARIOS = {

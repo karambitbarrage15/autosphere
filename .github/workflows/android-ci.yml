@@ -19,17 +19,20 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
       - name: Pure Java DSP & Safety Tests
-        run: ./gradlew :core:audio-safety-java:test
+        run: ./gradlew :core:audio-safety-java:test --no-daemon
 
       - name: Pure Kotlin Domain & Simulator Tests
-        run: ./gradlew :core:domain:test :core:simulation:test
+        run: ./gradlew :core:domain:test :core:simulation:test --no-daemon
 
       - name: Android Unit Tests, Lint & Debug APK
-        run: ./gradlew :core:persistence:testDebugUnitTest :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+        run: ./gradlew :core:persistence:testDebugUnitTest :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon
 
       - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4

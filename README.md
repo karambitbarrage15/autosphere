@@ -1,6 +1,9 @@
 # AutoSphere — Automotive Infotainment HMI
 
-Portfolio-grade **Android Automotive Infotainment HMI** built with **Kotlin + Java**, **XML + ViewBinding**, **MVVM + Clean Architecture**, **AndroidX Media3**, **Room**, **DataStore**, **Hilt**, and **Coroutines/StateFlow**.
+[![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-E0B462?style=for-the-badge)](https://karambitbarrage15.github.io/autosphere/)
+[![Download APK](https://img.shields.io/badge/Download-Android_APK_v1.0.0-34D399?style=for-the-badge)](https://github.com/karambitbarrage15/autosphere/releases/tag/v1.0.0-mvp)
+
+Portfolio-grade **Android Automotive Infotainment HMI** built with **Kotlin + Java**, **XML + ViewBinding**, **MVVM + Clean Architecture**, **AndroidX Media3**, **Room**, **DataStore**, **Hilt**, and **Coroutines/StateFlow** — plus a zero-build **Interactive Web Twin** (`web/`) deployable to **GitHub Pages** and **Vercel**.
 
 Designed to align directly with automotive **Brand Experience / EPIC** workflows: branded audio experiences, acoustic sound-field control, offline demo-vehicle reliability, multi-resolution responsiveness, QA traceability, and global engineering handover.
 
